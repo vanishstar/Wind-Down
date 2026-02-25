@@ -1,1208 +1,1402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0d0a1f" />
-  <title>wind down</title>
-
-  <!-- React + Babel from CDN -->
-  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
-
-  <style>
-    /* ── reset + base ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      height: 100%;
-      background: #0d0a1f;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-
-    body {
-      font-family: 'Georgia', 'Times New Roman', serif;
-      color: #e8e0f5;
-      overscroll-behavior: none;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    #root {
-      min-height: 100dvh;
-    }
-
-    /* ── kill browser input defaults globally ── */
-    input, textarea, button, select {
-      font-family: 'Georgia', 'Times New Roman', serif;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
-      border-radius: 0;
-      outline: none;
-    }
-
-    /* ── textarea ── */
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(180,150,255,0.15);
-      border-radius: 12px;
-      padding: 14px;
-      color: #c5b8e8;
-      font-size: 16px; /* 16px prevents iOS zoom */
-      font-family: 'Georgia', serif;
-      resize: none;
-      outline: none;
-      line-height: 1.6;
-      display: block;
-      -webkit-appearance: none;
-    }
-    textarea:focus {
-      border-color: rgba(180,150,255,0.45);
-      background: rgba(255,255,255,0.06);
-    }
-    textarea::placeholder { color: rgba(180,150,255,0.3); }
-
-    /* ── text input ── */
-    input[type="text"], input:not([type]) {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(180,150,255,0.2);
-      border-radius: 10px;
-      padding: 10px 14px;
-      color: #c5b8e8;
-      font-size: 16px; /* 16px prevents iOS zoom */
-      font-family: sans-serif;
-      outline: none;
-      width: 100%;
-      text-align: center;
-      -webkit-appearance: none;
-      caret-color: #c5b8e8;
-    }
-    input[type="text"]:focus, input:not([type]):focus {
-      border-color: rgba(180,150,255,0.45);
-      background: rgba(255,255,255,0.06);
-    }
-    input::placeholder { color: rgba(180,150,255,0.3); }
-
-    /* ── buttons ── */
-    button {
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      cursor: pointer;
-      font-family: 'Georgia', serif;
-      border: none;
-      background: none;
-    }
-
-    /* ── emoji buttons ── */
-    @keyframes popIn {
-      0%   { opacity: 0; transform: scale(0.55); }
-      65%  { transform: scale(1.12); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    .emoji-btn {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(180,150,255,0.12) !important;
-      border-radius: 14px;
-      padding: 12px 8px;
-      font-size: 26px;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-      animation: popIn 0.35s ease both;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-    }
-    .emoji-btn:active {
-      background: rgba(180,150,255,0.1);
-      border-color: rgba(180,150,255,0.35) !important;
-      transform: scale(1.12);
-    }
-
-    /* ── animations ── */
-    @keyframes fadeInSoft {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulseGlow {
-      0%,100% { filter: drop-shadow(0 0 18px rgba(126,234,170,0.5)); transform: scale(1); }
-      50%      { filter: drop-shadow(0 0 38px rgba(126,234,170,0.9)); transform: scale(1.06); }
-    }
-    @keyframes twinkle {
-      0%,100% { opacity: 1; }
-      50%     { opacity: 0.4; }
-    }
-
-    /* ── tap highlight off everywhere ── */
-    * { -webkit-tap-highlight-color: transparent; }
-
-    /* ── scrollbar hidden ── */
-    ::-webkit-scrollbar { display: none; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Wind Down</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #060412; overflow-x: hidden; }
+  @keyframes pulseGlow {
+    0%,100% { filter: drop-shadow(0 0 18px rgba(126,234,170,0.5)); transform: scale(1); }
+    50%      { filter: drop-shadow(0 0 38px rgba(126,234,170,0.9)); transform: scale(1.06); }
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 1; }
+    50%     { opacity: 0.5; }
+  }
+  @keyframes fadeInSoft {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  textarea::placeholder { color: rgba(180,150,255,0.4) !important; }
+  textarea:focus { border-color: rgba(180,150,255,0.4) !important; outline: none; }
+  input::placeholder { color: rgba(180,150,255,0.4) !important; }
+  input:focus { outline: none; }
+  button:focus { outline: none; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 </head>
 <body>
-  <div id="root"></div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
 
-  <script type="text/babel">
-    const { useState, useEffect, useRef } = React;
+// ── defaults ───────────────────────────────────────────────────────────────
+const DEFAULT_TODAY = [
+  { id: "calories", icon: "🥗", label: "tracked my calories" },
+  { id: "hydrated", icon: "💧", label: "stayed hydrated" },
+  { id: "walk",     icon: "👟", label: "took a walk" },
+  { id: "skincare", icon: "✨", label: "did my skincare" },
+  { id: "teeth",    icon: "🪥", label: "brushed my teeth" },
+];
 
-    // ── localStorage wrapper (replaces window.storage) ─────────────────────
-    const storage = {
-      get(key) {
-        try {
-          const val = localStorage.getItem(key);
-          return val ? { value: val } : null;
-        } catch (e) { return null; }
-      },
-      set(key, value) {
-        try { localStorage.setItem(key, value); return true; } catch (e) { return null; }
-      },
-    };
+const DEFAULT_TOMORROW = [
+  { id: "vyvanse",  icon: "💊", label: "take my vyvanse" },
+  { id: "skincare", icon: "✨", label: "skincare / makeup" },
+  { id: "log",      icon: "🥗", label: "log my food" },
+  { id: "walk",     icon: "👟", label: "take a walk" },
+  { id: "game",     icon: "🎮", label: "video game dailies" },
+];
 
-    // ── constants ──────────────────────────────────────────────────────────
-    const DEFAULT_TODAY = [
-      { id: "calories", icon: "🥗", label: "tracked my calories" },
-      { id: "hydrated", icon: "💧", label: "stayed hydrated" },
-      { id: "walk",     icon: "👟", label: "took a walk" },
-      { id: "skincare", icon: "✨", label: "did my skincare" },
-      { id: "teeth",    icon: "🪥", label: "brushed my teeth" },
-    ];
+const MOOD_OPTIONS = [
+  { icon: "😔", label: "rough" },
+  { icon: "😕", label: "meh" },
+  { icon: "🙂", label: "okay" },
+  { icon: "😊", label: "good" },
+  { icon: "🥰", label: "great" },
+];
 
-    const DEFAULT_TOMORROW = [
-      { id: "vyvanse",  icon: "💊", label: "take my vyvanse" },
-      { id: "skincare", icon: "✨", label: "skincare / makeup" },
-      { id: "log",      icon: "🥗", label: "log my food" },
-      { id: "walk",     icon: "👟", label: "take a walk" },
-      { id: "game",     icon: "🎮", label: "video game dailies" },
-    ];
+const CLOSING_ITEMS = [
+  { id: "tomorrow", icon: "📋", label: "i'm ready for tomorrow" },
+  { id: "good",     icon: "✨", label: "today was good enough" },
+  { id: "letgo",    icon: "🌙", label: "my sleep is important to me" },
+  { id: "ready",    icon: "💤", label: "let's catch up in the morning" },
+];
 
-    const MOOD_OPTIONS = [
-      { icon: "😔", label: "rough" },
-      { icon: "😕", label: "meh" },
-      { icon: "🙂", label: "okay" },
-      { icon: "😊", label: "good" },
-      { icon: "🥰", label: "great" },
-    ];
+const SIGNOFFS = [
+  "the loop is closed. sleep well.",
+  "you did enough today. rest now.",
+  "day filed. mind clear. good night.",
+  "that's a wrap. you earned this.",
+  "everything waited. now so can you.",
+  "done. actually done. good night, erin.",
+  "tomorrow is already waiting for you. close your eyes.",
+];
 
-    const CLOSING_ITEMS = [
-      { id: "tomorrow", icon: "📋", label: "i'm ready for tomorrow" },
-      { id: "good",     icon: "✨", label: "today was good enough" },
-      { id: "letgo",    icon: "🌙", label: "my sleep is important to me" },
-      { id: "ready",    icon: "💤", label: "let's catch up in the morning" },
-    ];
+const TODAY_HEADERS = [
+  "how did today go?",
+  "let's see how today went.",
+  "checking in on today.",
+  "what did today look like?",
+  "today, accounted for.",
+  "take stock of today.",
+  "how was it, really?",
+  "closing out today.",
+  "one last look at today.",
+  "today in review.",
+];
 
-    const SIGNOFFS = [
-      "the loop is closed. sleep well.",
-      "you did enough today. rest now.",
-      "day filed. mind clear. good night.",
-      "that's a wrap. you earned this.",
-      "everything waited. now so can you.",
-      "done. actually done. good night, erin.",
-      "tomorrow is already waiting. close your eyes.",
-    ];
+const LETGO_HEADERS = [
+  "let it go",
+  "set it down.",
+  "empty your pockets.",
+  "leave it here.",
+  "before you sleep.",
+  "put it somewhere it can't follow you.",
+  "offload.",
+  "the door is open.",
+  "drop it.",
+  "you don't have to carry this tonight.",
+];
 
-    const EMOJI_POOL = [
-      "🌸","🌙","⭐","🍵","🎮","🐱","🌊","🍓","🌿","💜",
-      "🦋","🌺","🍰","🎵","✨","🌈","🍜","🐾","🌻","💤",
-      "🫧","🧸","🍄","🌷","🦊","🎀","🍡","🌌","🫐","💫",
-      "🍃","🐝","🎐","🌟","🍒","🎋","🧁","🐠","🌾","🩷",
-      "🫶","🍋","🌴","🦢","🎑","🍇","🐙","🌬","🎏","🍑",
-      "🌃","🦔","🫖","🎠","🍥","🌠","🦀","🎪","🌮","🧊",
-    ];
+const LETGO_SUBTEXTS = [
+  "anything left from today? type it here and watch it disappear.",
+  "something still rattling around? write it down and let it go.",
+  "what's still with you that doesn't need to be?",
+  "thoughts have a way of following you to bed. leave them here instead.",
+  "if something's still sitting on your chest, put it here.",
+  "anything that needs somewhere to go before you rest.",
+  "name it, then release it.",
+  "not everything from today deserves to come with you tonight.",
+  "write it down. it doesn't have to come to bed with you.",
+  "one last thing to put down before sleep.",
+];
 
-    function getRandom10() {
-      return [...EMOJI_POOL].sort(() => Math.random() - 0.5).slice(0, 10);
-    }
+const TOMORROW_HEADERS = [
+  "tomorrow has good things in it.",
+  "tomorrow is already there, waiting.",
+  "something to look forward to.",
+  "tomorrow is on its way.",
+  "what's ahead.",
+  "tomorrow is ready for you.",
+  "you get another one of these.",
+  "good things incoming.",
+  "a little look ahead.",
+  "tomorrow is already written.",
+];
 
-    // ── constellations ─────────────────────────────────────────────────────
-    const CONSTELLATIONS = [
-      { name: "orion", stars: [
-        { name: "Meissa",     ra: 5.585, dec:  9.934 },
-        { name: "Betelgeuse", ra: 5.920, dec:  7.407 },
-        { name: "Bellatrix",  ra: 5.419, dec:  6.350 },
-        { name: "Mintaka",    ra: 5.533, dec: -0.299 },
-        { name: "Alnilam",    ra: 5.603, dec: -1.202 },
-        { name: "Alnitak",    ra: 5.680, dec: -1.943 },
-        { name: "Saiph",      ra: 5.796, dec: -9.670 },
-        { name: "Rigel",      ra: 5.242, dec: -8.202 },
-      ]},
-      { name: "cassiopeia", stars: [
-        { name: "Caph",    ra: 0.153, dec: 59.150 },
-        { name: "Schedar", ra: 0.675, dec: 56.537 },
-        { name: "Gamma",   ra: 0.945, dec: 60.717 },
-        { name: "Ruchbah", ra: 1.430, dec: 60.235 },
-        { name: "Segin",   ra: 1.907, dec: 63.670 },
-      ]},
-      { name: "ursa minor", stars: [
-        { name: "Polaris", ra:  2.530, dec: 89.264 },
-        { name: "Yildun",  ra: 17.537, dec: 86.586 },
-        { name: "Epsilon", ra: 16.767, dec: 82.037 },
-        { name: "Zeta",    ra: 15.735, dec: 77.795 },
-        { name: "Eta",     ra: 16.293, dec: 75.754 },
-        { name: "Pherkad", ra: 15.345, dec: 71.834 },
-        { name: "Kochab",  ra: 14.845, dec: 74.156 },
-      ]},
-      { name: "lyra", stars: [
-        { name: "Epsilon1", ra: 18.738, dec: 39.670 },
-        { name: "Vega",     ra: 18.615, dec: 38.784 },
-        { name: "Zeta",     ra: 18.747, dec: 37.605 },
-        { name: "Delta2",   ra: 18.908, dec: 36.898 },
-        { name: "Sheliak",  ra: 18.835, dec: 33.363 },
-        { name: "Sulafat",  ra: 18.982, dec: 32.690 },
-      ]},
-      { name: "cygnus", stars: [
-        { name: "Deneb",   ra: 20.690, dec: 45.283 },
-        { name: "Delta",   ra: 19.747, dec: 45.133 },
-        { name: "Sadr",    ra: 20.370, dec: 40.250 },
-        { name: "Nu",      ra: 20.960, dec: 41.167 },
-        { name: "Eta",     ra: 19.938, dec: 35.083 },
-        { name: "Epsilon", ra: 20.770, dec: 33.967 },
-        { name: "Zeta",    ra: 21.215, dec: 30.233 },
-        { name: "Albireo", ra: 19.512, dec: 27.950 },
-      ]},
-      { name: "gemini", stars: [
-        { name: "Castor",   ra: 7.577, dec: 31.888 },
-        { name: "Pollux",   ra: 7.755, dec: 28.026 },
-        { name: "Kappa",    ra: 7.740, dec: 24.398 },
-        { name: "Mebsuda",  ra: 6.732, dec: 25.131 },
-        { name: "Wasat",    ra: 7.335, dec: 21.982 },
-        { name: "Mekbuda",  ra: 7.068, dec: 20.570 },
-        { name: "Tejat",    ra: 6.382, dec: 22.514 },
-        { name: "Propus",   ra: 6.248, dec: 22.506 },
-        { name: "Alhena",   ra: 6.628, dec: 16.399 },
-        { name: "Alzirr",   ra: 6.762, dec: 12.896 },
-      ]},
-      { name: "leo", stars: [
-        { name: "Epsilon",  ra:  9.763, dec: 23.774 },
-        { name: "Mu",       ra:  9.878, dec: 26.007 },
-        { name: "Rasalas",  ra: 10.122, dec: 23.774 },
-        { name: "Adhafera", ra: 10.278, dec: 23.417 },
-        { name: "Algieba",  ra: 10.333, dec: 19.841 },
-        { name: "Eta",      ra: 10.122, dec: 16.763 },
-        { name: "Regulus",  ra: 10.140, dec: 11.967 },
-        { name: "Zosma",    ra: 11.235, dec: 20.524 },
-        { name: "Theta",    ra: 11.237, dec: 15.430 },
-        { name: "Denebola", ra: 11.818, dec: 14.572 },
-      ]},
-      { name: "cancer", stars: [
-        { name: "Zeta",              x: 50, y:  9 },
-        { name: "Asellus Borealis",  x: 49, y: 33 },
-        { name: "Asellus Australis", x: 48, y: 43 },
-        { name: "Altarf",            x: 34, y: 68 },
-        { name: "Acubens",           x: 63, y: 76 },
-      ]},
-      { name: "capricornus", stars: [
-        { name: "Algedi",       x: 10, y: 38 },
-        { name: "Dabih",        x: 18, y: 40 },
-        { name: "Theta",        x: 35, y: 38 },
-        { name: "Alpha",        x: 72, y: 18 },
-        { name: "Nashira",      x: 65, y: 30 },
-        { name: "Deneb Algedi", x: 57, y: 44 },
-        { name: "Epsilon",      x: 48, y: 55 },
-        { name: "Zeta",         x: 42, y: 62 },
-        { name: "Psi",          x: 22, y: 52 },
-        { name: "Omega",        x: 28, y: 62 },
-      ]},
-      { name: "aquila", stars: [
-        { name: "Zeta",    ra: 19.090, dec: 13.863 },
-        { name: "Tarazed", ra: 19.772, dec: 10.613 },
-        { name: "Altair",  ra: 19.847, dec:  8.868 },
-        { name: "Alshain", ra: 19.922, dec:  6.407 },
-        { name: "Delta",   ra: 19.425, dec:  3.115 },
-        { name: "Iota",    ra: 19.612, dec: -1.284 },
-        { name: "Eta",     ra: 19.875, dec:  0.998 },
-        { name: "Theta",   ra: 20.188, dec: -0.821 },
-        { name: "Lambda",  ra: 19.107, dec: -4.883 },
-      ]},
-      { name: "corona borealis", stars: [
-        { name: "Theta",    ra: 15.543, dec: 31.359 },
-        { name: "Nusakan",  ra: 15.463, dec: 29.105 },
-        { name: "Alphecca", ra: 15.578, dec: 26.715 },
-        { name: "Gamma",    ra: 15.712, dec: 26.296 },
-        { name: "Delta",    ra: 15.827, dec: 26.068 },
-        { name: "Epsilon",  ra: 15.958, dec: 26.878 },
-        { name: "Iota",     ra: 16.027, dec: 29.851 },
-      ]},
-      { name: "delphinus", stars: [
-        { name: "Epsilon",  ra: 20.553, dec: 11.303 },
-        { name: "Rotanev",  ra: 20.625, dec: 14.595 },
-        { name: "Sualocin", ra: 20.660, dec: 15.912 },
-        { name: "Gamma2",   ra: 20.778, dec: 16.124 },
-        { name: "Delta",    ra: 20.725, dec: 15.075 },
-      ]},
-      { name: "sagitta", stars: [
-        { name: "Alpha", ra: 19.669, dec: 18.014 },
-        { name: "Beta",  ra: 19.683, dec: 17.476 },
-        { name: "Delta", ra: 19.790, dec: 18.534 },
-        { name: "Gamma", ra: 19.980, dec: 19.492 },
-      ]},
-    ];
+const CLOSING_HEADERS = [
+  "close the loop",
+  "and that's today.",
+  "seal it up.",
+  "the last few things.",
+  "almost done.",
+  "the final check.",
+  "locking up for the night.",
+  "this is the end.",
+  "nearly there.",
+  "the door closes here.",
+];
 
-    // ── projection ─────────────────────────────────────────────────────────
-    function projectStars(stars, padPct = 12) {
-      if (stars[0].x !== undefined) return stars;
-      if (stars.some(s => s.dec > 85)) return projectPolar(stars, padPct);
-      const meanDecRad = (stars.reduce((s, st) => s + st.dec, 0) / stars.length) * Math.PI / 180;
-      const cosDec = Math.cos(meanDecRad);
-      const xs = stars.map(s => -s.ra * 15 * cosDec);
-      const ys = stars.map(s => s.dec);
-      const minX = Math.min(...xs), maxX = Math.max(...xs);
-      const minY = Math.min(...ys), maxY = Math.max(...ys);
-      const rangeX = maxX - minX || 0.5, rangeY = maxY - minY || 0.5;
-      const usable = 100 - 2 * padPct;
-      const scale = Math.min(usable / rangeX, usable / rangeY);
-      const offsetX = padPct + (usable - rangeX * scale) / 2;
-      const offsetY = padPct + (usable - rangeY * scale) / 2;
-      return stars.map((s, i) => ({
-        ...s, x: offsetX + (xs[i] - minX) * scale, y: offsetY + (maxY - ys[i]) * scale,
-      }));
-    }
+const PIVOT_LINES = [
+  "today is done. tomorrow is ready.",
+  "you've done what you needed to. now rest.",
+  "today is filed. tomorrow is waiting.",
+  "the day is behind you. sleep is ahead.",
+  "you're prepared. that's enough.",
+  "everything that needed to happen, happened. time to move on.",
+  "today ended. tomorrow is already in motion.",
+  "put today down. pick tomorrow up in the morning.",
+  "the hard part is over. sleep is easy.",
+  "you're ready. tomorrow will be there when you wake up.",
+];
 
-    function projectPolar(stars, padPct = 12) {
-      const p = stars.map(s => {
-        const raR = s.ra * 15 * Math.PI / 180, decR = s.dec * Math.PI / 180;
-        return { ...s, px: Math.cos(decR) * Math.sin(raR), py: -Math.cos(decR) * Math.cos(raR) };
-      });
-      const pxs = p.map(s => s.px), pys = p.map(s => s.py);
-      const minX = Math.min(...pxs), maxX = Math.max(...pxs);
-      const minY = Math.min(...pys), maxY = Math.max(...pys);
-      const rangeX = maxX - minX || 0.01, rangeY = maxY - minY || 0.01;
-      const usable = 100 - 2 * padPct;
-      const scale = Math.min(usable / rangeX, usable / rangeY);
-      const offsetX = padPct + (usable - rangeX * scale) / 2;
-      const offsetY = padPct + (usable - rangeY * scale) / 2;
-      return p.map(s => ({ ...s, x: offsetX + (s.px - minX) * scale, y: offsetY + (s.py - minY) * scale }));
-    }
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
 
-    // ── cloud helpers ──────────────────────────────────────────────────────
-    const CLOUD_PATHS = [
-      "M10,28 Q5,28 5,22 Q5,14 14,14 Q15,6 26,6 Q34,0 44,6 Q52,2 62,7 Q72,4 80,10 Q92,10 92,20 Q92,28 84,28 Z",
-      "M8,26 Q4,26 4,20 Q4,12 13,13 Q14,5 25,5 Q36,0 46,6 Q55,1 65,7 Q76,5 82,12 Q94,12 94,22 Q94,28 86,28 Q60,32 30,30 Z",
-      "M12,27 Q6,27 6,21 Q6,13 16,14 Q17,5 30,5 Q40,0 50,6 Q60,1 70,8 Q80,6 86,13 Q96,14 95,23 Q94,28 82,28 Q50,33 20,29 Z",
-    ];
-    const CLOUD_FILLS = [
-      "rgba(220,210,255,0.22)", "rgba(200,190,245,0.18)", "rgba(210,200,255,0.24)",
-    ];
+// ── 13 constellations ─────────────────────────────────────────────────────
+const CONSTELLATIONS = [
+  {
+    name: "orion",
+    stars: [
+      { name: "meissa",     x: 49.8, y: 14.0 },
+      { name: "betelgeuse", x: 31.3, y: 23.3 },
+      { name: "bellatrix",  x: 58.9, y: 27.2 },
+      { name: "mintaka",    x: 52.6, y: 51.6, labelAbove: true },
+      { name: "alnilam",    x: 48.8, y: 54.9, labelAbove: true },
+      { name: "alnitak",    x: 44.5, y: 57.6 },
+      { name: "saiph",      x: 38.2, y: 86.0 },
+      { name: "rigel",      x: 68.7, y: 80.6 },
+    ],
+    lines: [[0,1],[0,2],[1,5],[2,3],[3,4],[4,5],[5,6],[3,7]],
+  },
+  {
+    name: "cassiopeia",
+    stars: [
+      { name: "caph",    x: 86.0, y: 55.2 },
+      { name: "schedar", x: 64.6, y: 69.6 },
+      { name: "gamma",   x: 53.5, y: 46.6 },
+      { name: "ruchbah", x: 33.6, y: 49.3 },
+      { name: "segin",   x: 14.0, y: 30.4 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[3,4]],
+  },
+  {
+    name: "ursa minor",
+    stars: [
+      { name: "polaris", x: 86.0, y: 19.3 },
+      { name: "yildun",  x: 66.5, y: 24.4 },
+      { name: "epsilon", x: 45.5, y: 35.1 },
+      { name: "zeta",    x: 32.7, y: 56.6 },
+      { name: "eta",     x: 19.1, y: 53.2 },
+      { name: "pherkad", x: 14.0, y: 80.4 },
+      { name: "kochab",  x: 29.8, y: 80.7 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+  },
+  {
+    name: "lyra",
+    stars: [
+      { name: "epsilon1", x: 57.5, y: 14.0 },
+      { name: "vega",     x: 72.8, y: 23.1 },
+      { name: "zeta",     x: 56.4, y: 35.3 },
+      { name: "delta2",   x: 36.4, y: 42.6 },
+      { name: "sheliak",  x: 45.5, y: 79.1, labelAbove: true },
+      { name: "sulafat",  x: 27.2, y: 86.0 },
+    ],
+    lines: [[0,1],[0,2],[1,2],[2,3],[3,5],[5,4],[4,2]],
+  },
+  {
+    name: "cygnus",
+    stars: [
+      { name: "deneb",   x: 36.2, y: 19.5 },
+      { name: "delta",   x: 76.1, y: 20.0 },
+      { name: "sadr",    x: 49.7, y: 37.2 },
+      { name: "epsilon", x: 32.8, y: 59.3 },
+      { name: "eta",     x: 68.0, y: 55.4 },
+      { name: "zeta",    x: 14.0, y: 72.5 },
+      { name: "albireo", x: 86.0, y: 80.5 },
+    ],
+    lines: [[0,2],[1,2],[2,3],[2,4],[4,6],[3,5]],
+  },
+  {
+    name: "gemini",
+    stars: [
+      { name: "castor",  x: 22.5, y: 17.2 },
+      { name: "pollux",  x: 14.0, y: 30.6 },
+      { name: "kappa",   x: 14.7, y: 43.1 },
+      { name: "mebsuta", x: 62.9, y: 40.5 },
+      { name: "wasat",   x: 34.1, y: 51.4 },
+      { name: "mekbuda", x: 46.8, y: 56.3 },
+      { name: "tejat",   x: 79.6, y: 49.6, labelAbove: true },
+      { name: "propus",  x: 86.0, y: 49.6 },
+      { name: "alhena",  x: 67.8, y: 70.7 },
+      { name: "alzirr",  x: 61.4, y: 82.8 },
+    ],
+    lines: [[0,1],[1,2],[2,4],[4,5],[5,8],[8,9],[0,3],[3,6],[6,7],[3,5]],
+  },
+  {
+    name: "leo",
+    stars: [
+      { name: "epsilon",  x: 86.0, y: 38.2 },
+      { name: "rasalas",  x: 82.0, y: 32.6 },
+      { name: "adhafera", x: 68.0, y: 39.0 },
+      { name: "algieba",  x: 66.0, y: 47.9 },
+      { name: "eta",      x: 73.4, y: 55.5 },
+      { name: "regulus",  x: 72.8, y: 67.4 },
+      { name: "zosma",    x: 34.4, y: 46.2 },
+      { name: "theta",    x: 34.4, y: 58.8 },
+      { name: "denebola", x: 14.0, y: 60.9 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[6,7],[7,8]],
+  },
+  {
+    name: "cancer",
+    stars: [
+      { name: "iota",              x: 50, y:  9 },
+      { name: "asellus borealis",  x: 49, y: 33, labelAbove: true },
+      { name: "asellus australis", x: 48, y: 43 },
+      { name: "altarf",            x: 34, y: 68 },
+      { name: "acubens",           x: 63, y: 76 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[2,4]],
+  },
+  {
+    name: "capricornus",
+    stars: [
+      { name: "algedi",       x: 10, y: 38, labelAbove: true },
+      { name: "dabih",        x: 18, y: 40 },
+      { name: "theta",        x: 35, y: 38 },
+      { name: "nashira",      x: 65, y: 30 },
+      { name: "deneb algedi", x: 57, y: 44 },
+      { name: "epsilon",      x: 48, y: 55 },
+      { name: "zeta",         x: 42, y: 62, labelAbove: true },
+      { name: "psi",          x: 22, y: 52 },
+      { name: "omega",        x: 28, y: 62 },
+    ],
+    lines: [[0,1],[1,2],[2,4],[4,3],[4,5],[5,6],[6,8],[8,7],[7,0]],
+  },
+  {
+    name: "aquila",
+    stars: [
+      { name: "zeta",    x: 81.5, y: 14.0 },
+      { name: "tarazed", x: 42.4, y: 26.5, labelAbove: true },
+      { name: "altair",  x: 38.0, y: 33.2 },
+      { name: "alshain", x: 33.7, y: 42.6 },
+      { name: "delta",   x: 62.3, y: 55.3 },
+      { name: "iota",    x: 51.6, y: 72.2 },
+      { name: "eta",     x: 36.4, y: 63.4, labelAbove: true },
+      { name: "theta",   x: 18.5, y: 70.4 },
+      { name: "lambda",  x: 80.6, y: 86.0 },
+    ],
+    lines: [[3,2],[2,1],[1,4],[4,6],[6,7],[4,0],[7,5],[5,8],[8,0]],
+  },
+  {
+    name: "corona borealis",
+    stars: [
+      { name: "theta",    x: 75.8, y: 24.5 },
+      { name: "nusakan",  x: 86.0, y: 46.2 },
+      { name: "alphecca", x: 71.3, y: 69.3, labelAbove: true },
+      { name: "gamma",    x: 54.2, y: 73.3 },
+      { name: "delta",    x: 39.5, y: 75.5, labelAbove: true },
+      { name: "epsilon",  x: 22.8, y: 67.7 },
+      { name: "iota",     x: 14.0, y: 39.0 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]],
+  },
+  {
+    name: "delphinus",
+    stars: [
+      { name: "epsilon",  x: 74.4, y: 86.0 },
+      { name: "rotanev",  x: 58.8, y: 36.8 },
+      { name: "sualocin", x: 51.2, y: 17.2, labelAbove: true },
+      { name: "gamma",    x: 25.6, y: 14.0, labelAbove: true },
+      { name: "delta",    x: 37.1, y: 29.7 },
+    ],
+    lines: [[0,1],[1,2],[2,3],[3,4],[4,1]],
+  },
+  {
+    name: "sagitta",
+    stars: [
+      { name: "alpha", x: 86.0, y: 57.6 },
+      { name: "beta",  x: 82.8, y: 66.4 },
+      { name: "delta", x: 58.0, y: 49.2, labelAbove: true },
+      { name: "gamma", x: 14.0, y: 33.6 },
+    ],
+    lines: [[0,2],[1,2],[2,3]],
+  },
+];
 
-    function makeClouds(count = 6) {
-      return Array.from({ length: count }, (_, i) => ({
-        id: i,
-        x: -22 + i * 18 - Math.random() * 8,
-        y: 8 + Math.random() * 68,
-        w: 85 + Math.random() * 80,
-        h: 26 + Math.random() * 22,
-        opacity: 0.5 + Math.random() * 0.32,
-        speed: 0.09 + Math.random() * 0.11,
-        shape: i % 3,
-        cleared: false,
-      }));
-    }
+// ── cloud data ────────────────────────────────────────────────────────────
+const CLOUD_PATHS = [
+  "M10,28 Q5,28 5,22 Q5,14 14,14 Q15,6 26,6 Q34,0 44,6 Q52,2 62,7 Q72,4 80,10 Q92,10 92,20 Q92,28 84,28 Z",
+  "M8,26 Q4,26 4,20 Q4,12 13,13 Q14,5 25,5 Q36,0 46,6 Q55,1 65,7 Q76,5 82,12 Q94,12 94,22 Q94,28 86,28 Q60,32 30,30 Z",
+  "M12,27 Q6,27 6,21 Q6,13 16,14 Q17,5 30,5 Q40,0 50,6 Q60,1 70,8 Q80,6 86,13 Q96,14 95,23 Q94,28 82,28 Q50,33 20,29 Z",
+];
+const CLOUD_FILLS = [
+  "rgba(220,210,255,0.22)", "rgba(200,190,245,0.18)", "rgba(210,200,255,0.24)",
+];
 
-    // ── utils ──────────────────────────────────────────────────────────────
-    function makeId() { return Math.random().toString(36).slice(2, 8); }
-    function getToday() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    }
-    function getYesterday() {
-      const d = new Date(); d.setDate(d.getDate() - 1);
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    }
-    function getTimeStatus() {
-      const now = new Date(), total = now.getHours() * 60 + now.getMinutes();
-      return {
-        inWindow: total >= 20 * 60 && total < 21 * 60,
-        early: total < 20 * 60,
-        timeStr: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      };
-    }
+function makeClouds(count = 6) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    x: -22 + i * 18 - Math.random() * 8,
+    y: 8 + Math.random() * 68,
+    w: 85 + Math.random() * 80,
+    h: 26 + Math.random() * 22,
+    opacity: 0.5 + Math.random() * 0.32,
+    speed: 0.06 + Math.random() * 0.08,
+    shape: i % 3,
+    cleared: false,
+  }));
+}
 
-    const STEPS = ["today-check", "letgo", "tomorrow", "emoji", "closing"];
+// no "breathe" step; pivot is auto-advancing so excluded from dot count
+const STEPS = ["today-check", "letgo", "tomorrow", "closing"];
 
-    // ── shared components ──────────────────────────────────────────────────
-    function TapItem({ icon, label, checked, onToggle, accent = "green" }) {
-      const g = accent === "green";
-      return (
-        <div onClick={onToggle} style={{
-          display: "flex", alignItems: "center", gap: "14px",
-          padding: "14px 16px", marginBottom: "9px", borderRadius: "12px",
-          cursor: "pointer", userSelect: "none",
-          background: checked ? (g ? "rgba(80,220,130,0.08)" : "rgba(180,130,255,0.1)") : "rgba(255,255,255,0.03)",
-          border: `1px solid ${checked ? (g ? "rgba(80,220,130,0.35)" : "rgba(180,130,255,0.4)") : "rgba(180,150,255,0.1)"}`,
-          transition: "all 0.25s ease",
-        }}>
-          <span style={{ fontSize: "19px", minWidth: "24px", textAlign: "center" }}>{icon}</span>
-          <span style={{ fontSize: "15px", color: checked ? (g ? "#9ef5c0" : "#d4aaff") : "#c5b8e8", flex: 1 }}>{label}</span>
-          <div style={{
-            width: "22px", height: "22px", borderRadius: "50%", flexShrink: 0,
-            border: `2px solid ${checked ? (g ? "#7eeaaa" : "#c07fff") : "rgba(180,150,255,0.3)"}`,
-            background: checked ? (g ? "#7eeaaa" : "#c07fff") : "transparent",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            transition: "all 0.25s ease",
-          }}>
-            {checked && (
-              <svg width="11" height="8" viewBox="0 0 12 9" fill="none">
-                <path d="M1 4L4.5 7.5L11 1" stroke="#0d0a1f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            )}
+function makeId() {
+  return Math.random().toString(36).slice(2, 8);
+}
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function getYesterday() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function getTimeStatus(windowStart = 20, windowEnd = 21) {
+  const now = new Date();
+  const total = now.getHours() * 60 + now.getMinutes();
+  return {
+    inWindow: total >= windowStart * 60 && total < windowEnd * 60,
+    early: total < windowStart * 60,
+    timeStr: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+  };
+}
+
+function formatHour(h) {
+  const suffix = h >= 12 ? "pm" : "am";
+  const h12 = h % 12 || 12;
+  return `${h12}:00 ${suffix}`;
+}
+
+// ── shared sub-components ─────────────────────────────────────────────────
+function TapItem({ icon, label, checked, onToggle, accent = "green" }) {
+  const g = accent === "green";
+  return (
+    <div onClick={onToggle} style={{
+      display: "flex", alignItems: "center", gap: "14px",
+      padding: "13px 16px", marginBottom: "9px", borderRadius: "12px",
+      cursor: "pointer", userSelect: "none",
+      background: checked ? (g ? "rgba(80,220,130,0.08)" : "rgba(180,130,255,0.1)") : "rgba(255,255,255,0.03)",
+      border: `1px solid ${checked ? (g ? "rgba(80,220,130,0.35)" : "rgba(180,130,255,0.4)") : "rgba(180,150,255,0.15)"}`,
+      transition: "all 0.2s ease",
+    }}>
+      <span style={{ fontSize: "19px", minWidth: "24px", textAlign: "center" }}>{icon}</span>
+      <span style={{ fontSize: "15px", color: checked ? (g ? "#9ef5c0" : "#d4aaff") : "#d0c5f0", flex: 1 }}>{label}</span>
+      <div style={{
+        width: "22px", height: "22px", borderRadius: "50%", flexShrink: 0,
+        border: `2px solid ${checked ? (g ? "#7eeaaa" : "#c07fff") : "rgba(180,150,255,0.4)"}`,
+        background: checked ? (g ? "#7eeaaa" : "#c07fff") : "transparent",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        transition: "all 0.2s ease",
+      }}>
+        {checked && (
+          <svg width="11" height="8" viewBox="0 0 12 9" fill="none">
+            <path d="M1 4L4.5 7.5L11 1" stroke="#0d0a1f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProgressDots({ current }) {
+  const idx = STEPS.indexOf(current);
+  return (
+    <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "28px" }}>
+      {STEPS.map((s, i) => (
+        <div key={s} style={{
+          width: idx >= i ? "20px" : "6px", height: "6px", borderRadius: "3px",
+          background: idx >= i ? "rgba(180,150,255,0.75)" : "rgba(180,150,255,0.3)",
+          transition: "all 0.35s ease",
+        }} />
+      ))}
+    </div>
+  );
+}
+
+function SectionTitle({ children }) {
+  return (
+    <div style={{ textAlign: "center", fontSize: "14px", letterSpacing: "0.08em", color: "#a090c0", marginBottom: "20px" }}>
+      {children}
+    </div>
+  );
+}
+
+function NextBtn({ onClick, label = "continue →", disabled = false }) {
+  return (
+    <button onClick={disabled ? undefined : onClick} style={{
+      width: "100%", marginTop: "18px", padding: "15px", borderRadius: "14px", border: "none",
+      background: disabled ? "rgba(255,255,255,0.04)" : "linear-gradient(135deg, #4a3580 0%, #6b4fa0 100%)",
+      color: disabled ? "#5a4a7a" : "#e8e0f5",
+      fontSize: "15px", fontFamily: "'Georgia', serif", letterSpacing: "0.05em",
+      cursor: disabled ? "default" : "pointer",
+      boxShadow: disabled ? "none" : "0 4px 20px rgba(107,79,160,0.35)",
+      transition: "all 0.25s ease",
+    }}>{label}</button>
+  );
+}
+
+function BackBtn({ onClick }) {
+  return (
+    <button onClick={onClick} style={{
+      background: "none", border: "none", color: "#7a6a9a", fontSize: "14px",
+      cursor: "pointer", fontFamily: "'Georgia', serif", padding: "0",
+      letterSpacing: "0.04em", marginBottom: "16px",
+    }}>← back</button>
+  );
+}
+
+function SkipBtn({ onClick, label = "skip →" }) {
+  return (
+    <button onClick={onClick} style={{
+      background: "none", border: "none", color: "#6a5a8a", fontSize: "13px",
+      cursor: "pointer", fontFamily: "'Georgia', serif", padding: "6px 10px",
+      letterSpacing: "0.06em", marginTop: "10px",
+    }}>{label}</button>
+  );
+}
+
+function StepCard({ children }) {
+  return (
+    <div style={{
+      background: "rgba(255,255,255,0.025)", border: "1px solid rgba(180,150,255,0.1)",
+      borderRadius: "20px", padding: "28px 22px",
+    }}>
+      {children}
+    </div>
+  );
+}
+
+// ── pivot screen ──────────────────────────────────────────────────────────
+function PivotScreen({ line, onDone }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const show = setTimeout(() => setVisible(true), 80);
+    const advance = setTimeout(() => onDone(), 3200);
+    return () => { clearTimeout(show); clearTimeout(advance); };
+  }, []);
+
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", justifyContent: "center",
+      minHeight: "260px", textAlign: "center", padding: "40px 24px",
+      opacity: visible ? 1 : 0,
+      transition: "opacity 1.2s ease",
+    }}>
+      <p style={{
+        fontSize: "19px", color: "#c9bef5", fontFamily: "'Georgia', serif",
+        fontStyle: "italic", letterSpacing: "0.04em", lineHeight: 1.7,
+        margin: 0,
+      }}>{line}</p>
+    </div>
+  );
+}
+
+// ── let it go ──────────────────────────────────────────────────────────────
+function LetItGo({ onContinue, onBack, header, subtext }) {
+  const [text, setText] = useState("");
+  const [dissolving, setDissolving] = useState(false);
+
+  function handleRelease() {
+    if (!text.trim()) return;
+    setDissolving(true);
+    // wait for blur+fade to finish, then trigger normal step transition
+    setTimeout(() => {
+      onContinue();
+    }, 1900);
+  }
+
+  return (
+    <div style={{
+      opacity: dissolving ? 0 : 1,
+      filter: dissolving ? "blur(16px)" : "blur(0px)",
+      transition: dissolving ? "opacity 1.8s ease, filter 1.8s ease" : "none",
+    }}>
+      <StepCard>
+        <BackBtn onClick={onBack} />
+        <ProgressDots current="letgo" />
+        <SectionTitle>{header}</SectionTitle>
+        <div style={{ textAlign: "center", fontSize: "14px", color: "#8a7aaa", marginTop: "-10px", marginBottom: "16px" }}>
+          {subtext}
+        </div>
+        <textarea
+          value={text}
+          onChange={e => setText(e.target.value)}
+          placeholder="a thought, a worry, something that doesn't need to follow you to sleep…"
+          rows={3}
+          style={{
+            width: "100%", boxSizing: "border-box",
+            background: "rgba(255,255,255,0.04)", border: "1px solid rgba(180,150,255,0.15)",
+            borderRadius: "12px", padding: "12px 14px",
+            color: "#c5b8e8", fontSize: "14px", fontFamily: "'Georgia', serif",
+            resize: "none", outline: "none", lineHeight: "1.5",
+          }}
+        />
+        {text.trim() ? (
+          <NextBtn onClick={handleRelease} label="let it go" />
+        ) : (
+          <div style={{ textAlign: "center" }}>
+            <SkipBtn onClick={onContinue} label="skip →" />
           </div>
-        </div>
-      );
-    }
+        )}
+      </StepCard>
+    </div>
+  );
+}
 
-    function ProgressDots({ current }) {
-      const idx = STEPS.indexOf(current);
-      return (
-        <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "28px" }}>
-          {STEPS.map((s, i) => (
-            <div key={s} style={{
-              width: idx >= i ? "20px" : "6px", height: "6px", borderRadius: "3px",
-              background: idx >= i ? "rgba(180,150,255,0.7)" : "rgba(180,150,255,0.2)",
-              transition: "all 0.4s ease",
-            }} />
-          ))}
-        </div>
-      );
-    }
+// ── dim the stars (cloud clearing + constellation reveal) ─────────────────
+const PH = { CLOUDS: 0, STARS: 1, REVEAL: 2, BUTTON: 3, GOODNIGHT: 4 };
 
-    function SectionTitle({ children }) {
-      return (
-        <div style={{ textAlign: "center", fontSize: "13px", letterSpacing: "0.14em", textTransform: "uppercase", color: "#7a6a9a", marginBottom: "20px" }}>
-          {children}
-        </div>
-      );
-    }
+function DimTheStars() {
+  const [constellation] = useState(() =>
+    CONSTELLATIONS[Math.floor(Math.random() * CONSTELLATIONS.length)]
+  );
+  const stars = constellation.stars;
 
-    function NextBtn({ onClick, label = "continue →", disabled = false }) {
-      return (
-        <button onClick={disabled ? undefined : onClick} style={{
-          width: "100%", marginTop: "18px", padding: "15px", borderRadius: "14px",
-          border: "none",
-          background: disabled ? "rgba(255,255,255,0.04)" : "linear-gradient(135deg, #4a3580 0%, #6b4fa0 100%)",
-          color: disabled ? "#3a2a5a" : "#e8e0f5",
-          fontSize: "15px", fontFamily: "'Georgia', serif", letterSpacing: "0.05em",
-          cursor: disabled ? "default" : "pointer",
-          boxShadow: disabled ? "none" : "0 4px 20px rgba(107,79,160,0.35)",
-          transition: "all 0.3s ease",
-          WebkitAppearance: "none",
-        }}>{label}</button>
-      );
-    }
+  const [clouds, setClouds] = useState(() => makeClouds(6));
+  const [litStars, setLitStars] = useState(new Set());
+  const [phase, setPhase] = useState(PH.CLOUDS);
+  const [revealOpacity, setRevealOpacity] = useState(0);
+  const [flashingStars, setFlashingStars] = useState(false);
+  const [buttonOpacity, setButtonOpacity] = useState(0);
+  const [skyFading, setSkyFading] = useState(false);
+  const [goodnightOpacity, setGoodnightOpacity] = useState(0);
+  const skyRef = useRef(null);
 
-    function BackBtn({ onClick }) {
-      return (
-        <button onClick={onClick} style={{
-          color: "#6a5a8a", fontSize: "14px",
-          padding: "8px 0", letterSpacing: "0.04em", marginBottom: "16px",
-          display: "block",
-        }}>← back</button>
-      );
-    }
+  const allCleared = clouds.every(c => c.cleared);
+  const allLit = litStars.size === stars.length;
 
-    function SkipBtn({ onClick, label = "skip →" }) {
-      return (
-        <button onClick={onClick} style={{
-          color: "#5a4a7a", fontSize: "13px",
-          padding: "10px 14px", letterSpacing: "0.06em", marginTop: "8px",
-        }}>{label}</button>
-      );
-    }
+  // cloud drift
+  useEffect(() => {
+    if (phase !== PH.CLOUDS) return;
+    const id = setInterval(() => {
+      setClouds(prev => prev.map(c => {
+        if (c.cleared) return c;
+        const next = c.x + c.speed;
+        return { ...c, x: next > 105 ? -30 : next };
+      }));
+    }, 50);
+    return () => clearInterval(id);
+  }, [phase]);
 
-    function StepCard({ children }) {
-      return (
+  // phase transitions
+  useEffect(() => {
+    if (allCleared && phase === PH.CLOUDS) {
+      const t = setTimeout(() => setPhase(PH.STARS), 700);
+      return () => clearTimeout(t);
+    }
+  }, [allCleared, phase]);
+
+  useEffect(() => {
+    if (!allLit || phase !== PH.STARS) return;
+    const t = setTimeout(() => {
+      setPhase(PH.REVEAL);
+      setFlashingStars(true);
+      setRevealOpacity(1);
+      setTimeout(() => setFlashingStars(false), 800);
+    }, 500);
+    return () => clearTimeout(t);
+  }, [allLit, phase]);
+
+  useEffect(() => {
+    if (phase !== PH.REVEAL) return;
+    const t = setTimeout(() => {
+      setPhase(PH.BUTTON);
+      setButtonOpacity(1);
+    }, 2300);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // nearest-star tap
+  function handleSkyTap(e) {
+    if (phase !== PH.STARS) return;
+    const box = skyRef.current;
+    if (!box) return;
+    const rect = box.getBoundingClientRect();
+    const tapX = ((e.clientX - rect.left) / rect.width) * 100;
+    const tapY = ((e.clientY - rect.top) / rect.height) * 100;
+
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    stars.forEach((s, i) => {
+      if (litStars.has(i)) return;
+      const dx = s.x - tapX;
+      const dy = s.y - tapY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+    });
+
+    if (bestIdx >= 0 && bestDist < 18) {
+      setLitStars(prev => new Set([...prev, bestIdx]));
+    }
+  }
+
+  function clearCloud(id) {
+    if (phase !== PH.CLOUDS) return;
+    setClouds(prev => prev.map(c => c.id === id ? { ...c, cleared: true } : c));
+  }
+
+  function handleGoodnight() {
+    // sky section and constellation name fade out,
+    // goodnight text fades in simultaneously
+    setSkyFading(true);
+    setButtonOpacity(0);
+    setTimeout(() => {
+      setPhase(PH.GOODNIGHT);
+      setGoodnightOpacity(1);
+    }, 400);
+  }
+
+  const remaining = clouds.filter(c => !c.cleared).length;
+
+  return (
+    <div style={{
+      display: "flex", flexDirection: "column", alignItems: "center",
+      justifyContent: "center", position: "relative", width: "100%",
+      minHeight: "480px",
+    }}>
+      {/* Sky section — fades out on goodnight */}
+      <div style={{
+        display: "flex", flexDirection: "column", alignItems: "center", width: "100%",
+        opacity: skyFading ? 0 : 1,
+        filter: skyFading ? "blur(8px)" : "blur(0px)",
+        transition: skyFading ? "opacity 1.8s ease, filter 1.8s ease" : "none",
+        pointerEvents: skyFading ? "none" : "auto",
+      }}>
+        {/* Phase prompt */}
         <div style={{
-          background: "rgba(255,255,255,0.025)", border: "1px solid rgba(180,150,255,0.1)",
-          borderRadius: "20px", padding: "28px 22px",
-        }}>{children}</div>
-      );
-    }
-
-    // ── let it go ──────────────────────────────────────────────────────────
-    function LetItGo({ onContinue, onBack }) {
-      const [text, setText] = useState("");
-      const [releasing, setReleasing] = useState(false);
-
-      function handleRelease() {
-        if (!text.trim()) return;
-        setReleasing(true);
-        setTimeout(onContinue, 950);
-      }
-
-      return (
-        <div style={{ opacity: releasing ? 0 : 1, transition: "opacity 0.85s ease" }}>
-          <StepCard>
-            <BackBtn onClick={onBack} />
-            <ProgressDots current="letgo" />
-            <SectionTitle>let it go</SectionTitle>
-            <div style={{ textAlign: "center", fontSize: "14px", color: "#6a5a8a", marginTop: "-10px", marginBottom: "16px" }}>
-              anything left from today? type it here and watch it disappear.
-            </div>
-            <textarea
-              value={text}
-              onChange={e => setText(e.target.value)}
-              placeholder="a thought, a worry, something that doesn't need to follow you to sleep…"
-              rows={3}
-              disabled={releasing}
-            />
-            {!releasing && (
-              text.trim() ? (
-                <NextBtn onClick={handleRelease} label="let it go" />
-              ) : (
-                <div style={{ textAlign: "center" }}>
-                  <SkipBtn onClick={onContinue} label="skip — nothing tonight →" />
-                </div>
-              )
-            )}
-          </StepCard>
+          fontSize: "15px", color: "#9a90bf", letterSpacing: "0.08em", marginBottom: "16px",
+          textAlign: "center", minHeight: "20px",
+        }}>
+          {phase === PH.CLOUDS && `clear the sky · ${remaining} cloud${remaining !== 1 ? "s" : ""} left`}
+          {phase === PH.STARS && `light them up · ${stars.length - litStars.size} star${stars.length - litStars.size !== 1 ? "s" : ""} left`}
         </div>
-      );
-    }
 
-    // ── emoji step ─────────────────────────────────────────────────────────
-    function EmojiPickerStep({ onContinue, onBack }) {
-      const [options, setOptions] = useState(getRandom10);
-      const [leaving, setLeaving] = useState(false);
-      const [typing, setTyping] = useState(false);
-      const [typedEmoji, setTypedEmoji] = useState("");
-      const inputRef = useRef(null);
-
-      function pick() {
-        if (leaving) return;
-        setLeaving(true);
-        setTimeout(onContinue, 950);
-      }
-
-      function handleTypeSubmit() {
-        const val = [...typedEmoji.trim()][0];
-        if (val) pick();
-      }
-
-      useEffect(() => {
-        if (typing && inputRef.current) inputRef.current.focus();
-      }, [typing]);
-
-      return (
-        <div style={{ opacity: leaving ? 0 : 1, transition: "opacity 0.85s ease" }}>
-          <StepCard>
-            <BackBtn onClick={onBack} />
-            <ProgressDots current="emoji" />
-            <SectionTitle>something good from today</SectionTitle>
-            <div style={{ textAlign: "center", fontSize: "14px", color: "#6a5a8a", marginTop: "-10px", marginBottom: "22px", fontStyle: "italic" }}>
-              pick the one that fits
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "8px", marginBottom: "18px" }}>
-              {options.map((e, i) => (
-                <button key={e + i} className="emoji-btn" style={{ animationDelay: `${i * 0.04}s` }} onClick={pick}>{e}</button>
-              ))}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
-              <button onClick={() => { if (!leaving) setOptions(getRandom10()); }} style={{
-                color: "#5a4a7a", fontSize: "13px", padding: "8px 12px", letterSpacing: "0.06em",
-              }}>↻ different options</button>
-              {!typing ? (
-                <button onClick={() => setTyping(true)} style={{
-                  color: "#5a4a7a", fontSize: "13px", padding: "8px 12px", letterSpacing: "0.06em",
-                }}>✏️ type my own</button>
-              ) : (
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px", width: "100%", justifyContent: "center" }}>
-                  <input
-                    ref={inputRef}
-                    value={typedEmoji}
-                    onChange={e => setTypedEmoji(e.target.value)}
-                    onKeyDown={e => e.key === "Enter" && handleTypeSubmit()}
-                    placeholder="paste an emoji"
-                    maxLength={8}
-                    style={{ width: "160px", fontSize: "18px" }}
-                  />
-                  <button onClick={handleTypeSubmit} style={{
-                    background: "rgba(180,150,255,0.12)", border: "1px solid rgba(180,150,255,0.3)",
-                    borderRadius: "10px", padding: "10px 16px", color: "#c5b8e8", fontSize: "15px",
-                    flexShrink: 0,
-                  }}>→</button>
-                </div>
-              )}
-              <SkipBtn onClick={onContinue} label="skip →" />
-            </div>
-          </StepCard>
+        {/* Constellation name */}
+        <div style={{
+          textAlign: "center",
+          fontSize: "18px",
+          color: "#d4cbf5",
+          letterSpacing: "0.12em",
+          marginBottom: "12px",
+          minHeight: "24px",
+          opacity: revealOpacity,
+          transition: "opacity 1.5s ease-in",
+          pointerEvents: "none",
+        }}>
+          {constellation.name}
         </div>
-      );
-    }
 
-    // ── clouds + stars ─────────────────────────────────────────────────────
-    function CloudsAndStars() {
-      const [constellation] = useState(() =>
-        CONSTELLATIONS[Math.floor(Math.random() * CONSTELLATIONS.length)]
-      );
-      const projected = useRef(projectStars(constellation.stars)).current;
-
-      const [stars, setStars] = useState(() =>
-        projected.map((s, i) => ({ id: i, x: s.x, y: s.y, size: 3 + Math.random() * 2.2, delay: Math.random() * 3, lit: false }))
-      );
-      const [clouds, setClouds] = useState(() => makeClouds(6));
-
-      const [phase, setPhase] = useState("clouds");
-      const [skyOpacity, setSkyOpacity] = useState(1);
-      const [nameOpacity, setNameOpacity] = useState(0);
-      const [goodnightOpacity, setGoodnightOpacity] = useState(0);
-      const [buttonOpacity, setButtonOpacity] = useState(0);
-      const [screenOpacity, setScreenOpacity] = useState(1);
-
-      const allCleared = clouds.every(c => c.cleared);
-      const allLit = stars.every(s => s.lit);
-
-      useEffect(() => {
-        if (phase !== "clouds") return;
-        const id = setInterval(() => {
-          setClouds(prev => prev.map(c => c.cleared ? c : { ...c, x: c.x + c.speed }));
-        }, 50);
-        return () => clearInterval(id);
-      }, [phase]);
-
-      useEffect(() => {
-        if (allCleared && phase === "clouds") setTimeout(() => setPhase("stars"), 700);
-      }, [allCleared]);
-
-      useEffect(() => {
-        if (!allLit || phase !== "stars") return;
-        setPhase("done");
-        setTimeout(() => setNameOpacity(1), 600);
-        setTimeout(() => { setSkyOpacity(0); setNameOpacity(0); }, 2800);
-        setTimeout(() => setGoodnightOpacity(1), 4400);
-        setTimeout(() => setButtonOpacity(1), 5400);
-      }, [allLit]);
-
-      function clearCloud(id) {
-        setClouds(prev => prev.map(c => c.id === id ? { ...c, cleared: true } : c));
-      }
-      function lightStar(id) {
-        if (phase !== "stars") return;
-        setStars(prev => prev.map(s => s.id === id ? { ...s, lit: true } : s));
-      }
-      function fadeToBlack() { setScreenOpacity(0); }
-
-      const remaining = clouds.filter(c => !c.cleared).length;
-
-      return (
-        <div style={{ textAlign: "center", opacity: screenOpacity, transition: "opacity 2s ease" }}>
-
-          {/* sky block — always mounted, fades as one unit */}
-          <div style={{ opacity: skyOpacity, transition: "opacity 1.4s ease", pointerEvents: skyOpacity < 0.1 ? "none" : "auto" }}>
-
-            <div style={{ minHeight: "22px", marginBottom: "4px" }}>
-              {phase === "clouds" && (
-                <div style={{ fontSize: "13px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#7a6a9a", animation: "fadeInSoft 0.7s ease" }}>
-                  clear the sky
-                </div>
-              )}
-              {phase === "stars" && (
-                <div style={{ fontSize: "13px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#7a6a9a", animation: "fadeInSoft 0.7s ease" }}>
-                  light them up
-                </div>
-              )}
-            </div>
-
-            <div style={{ minHeight: "22px", marginBottom: "16px" }}>
-              {phase === "clouds" && (
-                <div style={{ fontSize: "14px", color: "#6a5a8a", fontStyle: "italic", animation: "fadeInSoft 0.7s ease" }}>
-                  tap each cloud to let it go
-                </div>
-              )}
-              {phase === "stars" && (
-                <div style={{ fontSize: "14px", color: "#6a5a8a", fontStyle: "italic", animation: "fadeInSoft 0.7s ease" }}>
-                  tap each star
-                </div>
-              )}
-              <div style={{ fontSize: "14px", letterSpacing: "0.14em", color: "#9a8abf", opacity: nameOpacity, transition: "opacity 0.9s ease" }}>
-                {constellation.name}
-              </div>
-            </div>
-
-            <div style={{
-              position: "relative", width: "100%", height: "300px",
-              borderRadius: "20px",
-              background: "radial-gradient(ellipse at 40% 35%, #16102e 0%, #080614 100%)",
-              border: "1px solid rgba(180,150,255,0.07)",
-              overflow: "hidden",
-            }}>
-              {stars.map(star => (
-                <div key={star.id} onClick={() => lightStar(star.id)} style={{
-                  position: "absolute",
-                  left: `${star.x}%`, top: `${star.y}%`,
-                  width: "44px", height: "44px",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  transform: "translate(-50%, -50%)",
-                  cursor: phase === "stars" && !star.lit ? "pointer" : "default",
-                  pointerEvents: phase === "stars" && !star.lit ? "auto" : "none",
-                  zIndex: 2,
-                }}>
-                  <div style={{
-                    width: `${star.size * 2}px`, height: `${star.size * 2}px`,
-                    borderRadius: "50%",
-                    background: star.lit ? "#e8e0f5" : "rgba(180,165,230,0.35)",
-                    boxShadow: star.lit
-                      ? `0 0 ${star.size*4}px rgba(210,190,255,0.9), 0 0 ${star.size*9}px rgba(180,150,255,0.5), 0 0 ${star.size*14}px rgba(160,130,255,0.2)`
-                      : "none",
-                    opacity: star.lit ? 1 : phase === "stars" ? 0.75 : 0.4,
-                    transition: "all 0.6s ease",
-                    animation: star.lit ? `twinkle ${2.5 + star.delay}s ease-in-out infinite` : "none",
-                  }} />
-                </div>
-              ))}
-
-              {clouds.map(cloud => (
-                <div key={cloud.id} onClick={() => !cloud.cleared && clearCloud(cloud.id)} style={{
-                  position: "absolute",
-                  left: `${cloud.x}%`, top: `${cloud.y}%`,
-                  width: `${cloud.w}px`, height: `${cloud.h}px`,
-                  cursor: cloud.cleared ? "default" : "pointer",
-                  userSelect: "none",
-                  opacity: cloud.cleared ? 0 : cloud.opacity,
-                  transform: cloud.cleared ? "translateY(-16px) scale(0.86)" : "none",
-                  transition: cloud.cleared ? "opacity 0.55s ease, transform 0.55s ease" : "none",
-                  pointerEvents: cloud.cleared ? "none" : "auto",
-                  zIndex: 3,
-                }}>
-                  <svg width="100%" height="100%" viewBox="0 0 100 35" preserveAspectRatio="none">
-                    <path d={CLOUD_PATHS[cloud.shape]} fill={CLOUD_FILLS[cloud.shape]} />
-                  </svg>
-                </div>
-              ))}
-
-              {phase === "clouds" && remaining > 0 && (
-                <div style={{
-                  position: "absolute", bottom: "10px", right: "14px",
-                  fontSize: "13px", color: "rgba(180,150,255,0.22)",
-                  letterSpacing: "0.08em", pointerEvents: "none", zIndex: 4,
-                }}>{remaining} left</div>
-              )}
-            </div>
-          </div>
-
-          {/* good night — in DOM from start, fades in */}
-          <div style={{
-            marginTop: "40px", marginBottom: "32px",
-            fontSize: "22px", color: "#c9bef5", fontFamily: "'Georgia', serif",
-            letterSpacing: "0.06em",
-            opacity: goodnightOpacity, transition: "opacity 1s ease",
-            pointerEvents: "none",
-          }}>good night, erin.</div>
-
-          <div style={{ opacity: buttonOpacity, transition: "opacity 1s ease", pointerEvents: buttonOpacity < 0.5 ? "none" : "auto" }}>
-            <button onClick={fadeToBlack} style={{
-              width: "100%", padding: "15px", borderRadius: "14px",
-              background: "rgba(180,150,255,0.1)",
-              border: "1px solid rgba(180,150,255,0.2)",
-              color: "#c9bef5", fontSize: "15px", fontFamily: "'Georgia', serif",
-              letterSpacing: "0.08em",
-            }}>good night 🌙</button>
-          </div>
-        </div>
-      );
-    }
-
-    // ── edit list ──────────────────────────────────────────────────────────
-    function EditableList({ title, items, onChange, accent = "green" }) {
-      const g = accent === "green";
-      const ac = g ? "rgba(80,220,130,0.3)" : "rgba(180,130,255,0.3)";
-      const ab = g ? "rgba(80,220,130,0.07)" : "rgba(180,130,255,0.07)";
-      function updateItem(idx, field, val) { onChange(items.map((item, i) => i === idx ? { ...item, [field]: val } : item)); }
-      function removeItem(idx) { onChange(items.filter((_, i) => i !== idx)); }
-      function addItem() { onChange([...items, { id: makeId(), icon: "⭐", label: "new item" }]); }
-      return (
-        <div style={{ marginBottom: "28px" }}>
-          <div style={{ fontSize: "12px", letterSpacing: "0.14em", textTransform: "uppercase", color: "#7a6a9a", marginBottom: "12px" }}>{title}</div>
-          {items.map((item, idx) => (
-            <div key={item.id} style={{
-              display: "flex", alignItems: "center", gap: "8px",
-              padding: "10px 12px", marginBottom: "8px", borderRadius: "12px",
-              background: ab, border: `1px solid ${ac}`,
-            }}>
-              <input
-                value={item.icon}
-                onChange={e => updateItem(idx, "icon", e.target.value)}
-                maxLength={4}
-                style={{
-                  width: "40px", textAlign: "center", fontSize: "18px",
-                  background: "rgba(0,0,0,0.2)", border: "1px solid rgba(180,150,255,0.15)",
-                  borderRadius: "8px", padding: "6px 4px", color: "#fff",
-                  fontFamily: "sans-serif", flexShrink: 0,
-                }}
+        {/* Sky box */}
+        <div
+          ref={skyRef}
+          onClick={handleSkyTap}
+          style={{
+            position: "relative", width: "100%", maxWidth: "360px",
+            aspectRatio: "1", borderRadius: "20px",
+            background: "radial-gradient(ellipse at 40% 35%, #16102e 0%, #080614 100%)",
+            border: "1px solid rgba(180,150,255,0.07)",
+            overflow: "hidden",
+            cursor: phase === PH.STARS ? "pointer" : "default",
+          }}
+        >
+          {/* Lines */}
+          <svg style={{
+            position: "absolute", top: 0, left: 0, width: "100%", height: "100%",
+            pointerEvents: "none", zIndex: 5,
+          }} viewBox="0 0 100 100" preserveAspectRatio="none">
+            {constellation.lines.map(([a, b], i) => (
+              <line key={`line-${i}`}
+                x1={stars[a].x} y1={stars[a].y}
+                x2={stars[b].x} y2={stars[b].y}
+                stroke="rgba(180,165,235,0.3)"
+                strokeWidth="0.4"
+                style={{ opacity: revealOpacity, transition: "opacity 1.5s ease-in" }}
               />
-              <input
-                value={item.label}
-                onChange={e => updateItem(idx, "label", e.target.value)}
-                style={{
-                  flex: 1, fontSize: "14px", fontFamily: "'Georgia', serif",
-                  background: "transparent", border: "none", color: "#c5b8e8",
-                  minWidth: 0, padding: "6px 4px",
-                  borderBottom: "1px solid rgba(180,150,255,0.1)",
-                  borderRadius: "0",
-                  textAlign: "left",
-                }}
-              />
-              <button onClick={() => removeItem(idx)} style={{
-                color: "#5a4a7a", fontSize: "20px", padding: "2px 8px", lineHeight: 1, flexShrink: 0,
-              }}>×</button>
-            </div>
-          ))}
-          <button onClick={addItem} style={{
-            width: "100%", padding: "10px", borderRadius: "10px",
-            border: `1px dashed ${ac}`,
-            color: "#6a5a8a", fontSize: "14px", letterSpacing: "0.05em",
-          }}>+ add item</button>
-        </div>
-      );
-    }
-
-    // ── main app ───────────────────────────────────────────────────────────
-    function WindDown() {
-      const [step, setStep] = useState("home");
-      const [stepVisible, setStepVisible] = useState(true);
-      const [todayItems, setTodayItems] = useState(DEFAULT_TODAY);
-      const [tomorrowItems, setTomorrowItems] = useState(DEFAULT_TOMORROW);
-      const [todayChecked, setTodayChecked] = useState({});
-      const [mood, setMood] = useState(null);
-      const [tomorrowHighlights, setTomorrowHighlights] = useState({});
-      const [closingChecked, setClosingChecked] = useState({});
-      const [streak, setStreak] = useState(0);
-      const [bestStreak, setBestStreak] = useState(0);
-      const [completionLog, setCompletionLog] = useState([]);
-      const [todayDone, setTodayDone] = useState(false);
-      const [timeStatus, setTimeStatus] = useState(getTimeStatus());
-      const [completionTime, setCompletionTime] = useState(null);
-      const [loaded, setLoaded] = useState(false);
-      const [animateIn, setAnimateIn] = useState(false);
-      const [signoff, setSignoff] = useState("");
-      const [editToday, setEditToday] = useState(DEFAULT_TODAY);
-      const [editTomorrow, setEditTomorrow] = useState(DEFAULT_TOMORROW);
-      const [saveFlash, setSaveFlash] = useState(false);
-
-      function fadeToStep(next) {
-        setStepVisible(false);
-        setTimeout(() => { setStep(next); setTimeout(() => setStepVisible(true), 30); }, 320);
-      }
-
-      useEffect(() => {
-        const t = setInterval(() => setTimeStatus(getTimeStatus()), 30000);
-        return () => clearInterval(t);
-      }, []);
-
-      useEffect(() => {
-        try {
-          const r = storage.get("winddown-data");
-          if (r) {
-            const d = JSON.parse(r.value);
-            setStreak(d.streak || 0);
-            setBestStreak(d.bestStreak || 0);
-            setCompletionLog(d.log || []);
-            if (d.lastDate === getToday()) setTodayDone(true);
-          }
-        } catch (e) {}
-        try {
-          const r = storage.get("winddown-items");
-          if (r) {
-            const d = JSON.parse(r.value);
-            if (d.today)    { setTodayItems(d.today);    setEditToday(d.today); }
-            if (d.tomorrow) { setTomorrowItems(d.tomorrow); setEditTomorrow(d.tomorrow); }
-          }
-        } catch (e) {}
-        setLoaded(true);
-        setTimeout(() => setAnimateIn(true), 50);
-      }, []);
-
-      function saveItems() {
-        try { storage.set("winddown-items", JSON.stringify({ today: editToday, tomorrow: editTomorrow })); } catch (e) {}
-        setTodayItems(editToday);
-        setTomorrowItems(editTomorrow);
-        setSaveFlash(true);
-        setTimeout(() => { setSaveFlash(false); fadeToStep("home"); }, 800);
-      }
-
-      function handleComplete() {
-        const { inWindow, timeStr } = timeStatus;
-        setCompletionTime(timeStr);
-        setSignoff(SIGNOFFS[Math.floor(Math.random() * SIGNOFFS.length)]);
-        const today = getToday();
-        const newLog = [...completionLog, { date: today, inWindow, time: timeStr, mood }].slice(-60);
-        const hadYesterday = completionLog.some(e => e.date === getYesterday());
-        const hadToday = completionLog.some(e => e.date === today);
-        const newStreak = hadToday ? streak : (hadYesterday || streak === 0 ? streak + 1 : 1);
-        const newBest = Math.max(bestStreak, newStreak);
-        setStreak(newStreak); setBestStreak(newBest); setCompletionLog(newLog); setTodayDone(true);
-        try {
-          storage.set("winddown-data", JSON.stringify({ streak: newStreak, bestStreak: newBest, log: newLog, lastDate: today }));
-        } catch (e) {}
-        fadeToStep("complete");
-      }
-
-      function openEdit() {
-        setEditToday(todayItems.map(i => ({ ...i })));
-        setEditTomorrow(tomorrowItems.map(i => ({ ...i })));
-        fadeToStep("edit");
-      }
-
-      const { inWindow, early, timeStr } = timeStatus;
-      const allClosingChecked = CLOSING_ITEMS.every(i => closingChecked[i.id]);
-      const recentLog = completionLog.slice(-7).reverse();
-
-      const stepOrder = ["home", "today-check", "letgo", "tomorrow", "emoji", "closing"];
-      function goBack() {
-        const idx = stepOrder.indexOf(step);
-        if (idx <= 0) return;
-        fadeToStep(stepOrder[idx - 1]);
-      }
-
-      const bgStyle = {
-        minHeight: "100dvh",
-        background: "radial-gradient(ellipse at 30% 20%, #1a0e30 0%, #0d0a1f 40%, #080410 100%)",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        padding: "24px 16px",
-        position: "relative", overflow: "hidden",
-      };
-
-      if (!loaded) return <div style={bgStyle} />;
-
-      return (
-        <div style={bgStyle}>
-          {/* background stars */}
-          <svg style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: 0 }}
-            viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-            {[...Array(45)].map((_, i) => (
-              <circle key={i} cx={(i * 137.5) % 400} cy={(i * 97.3) % 800}
-                r={0.5 + (i % 3) * 0.5} fill="white" opacity={0.15 + (i % 5) * 0.07} />
             ))}
           </svg>
 
-          <div style={{
-            width: "100%", maxWidth: "390px", position: "relative", zIndex: 1,
-            opacity: animateIn ? 1 : 0, transform: animateIn ? "translateY(0)" : "translateY(18px)",
-            transition: "opacity 0.7s ease, transform 0.7s ease",
-          }}>
-            <div style={{
-              opacity: stepVisible ? 1 : 0,
-              transform: stepVisible ? "translateY(0)" : "translateY(8px)",
-              transition: "opacity 0.32s ease, transform 0.32s ease",
-            }}>
+          {/* Stars */}
+          {stars.map((star, i) => {
+            const isLit = litStars.has(i);
+            const dimVisible = allCleared || phase >= PH.STARS;
+            const isFlashing = flashingStars && isLit;
+            const above = star.labelAbove;
 
-              {/* ── home ── */}
-              {step === "home" && (
+            return (
+              <div key={`star-${i}`}
+                style={{
+                  position: "absolute",
+                  left: `${star.x}%`, top: `${star.y}%`,
+                  transform: "translate(-50%, -50%)",
+                  zIndex: 10,
+                  pointerEvents: "none",
+                }}
+              >
+                <div style={{
+                  position: "relative",
+                  width: isLit ? "8px" : "4px",
+                  height: isLit ? "8px" : "4px",
+                  transition: "width 0.6s ease-out, height 0.6s ease-out",
+                }}>
+                  {/* Per-star flash ring */}
+                  <div style={{
+                    position: "absolute",
+                    width: "60px", height: "60px",
+                    top: "50%", left: "50%",
+                    transform: isFlashing
+                      ? "translate(-50%, -50%) scale(1)"
+                      : "translate(-50%, -50%) scale(0.3)",
+                    borderRadius: "50%",
+                    background: "radial-gradient(circle, rgba(210,195,255,0.6) 0%, rgba(180,150,255,0.2) 30%, transparent 65%)",
+                    opacity: isFlashing ? 1 : 0,
+                    transition: isFlashing
+                      ? "opacity 0.15s ease-out, transform 0.3s ease-out"
+                      : "opacity 1.2s ease-out, transform 1.2s ease-out",
+                    pointerEvents: "none",
+                  }} />
+                  {/* Dot */}
+                  <div style={{
+                    width: "100%", height: "100%",
+                    borderRadius: "50%",
+                    background: isLit ? "#e8e0f5" : "rgba(150,140,180,0.3)",
+                    boxShadow: isLit
+                      ? "0 0 16px rgba(210,190,255,0.9), 0 0 36px rgba(180,150,255,0.5), 0 0 56px rgba(160,130,255,0.2)"
+                      : "none",
+                    transition: "all 0.6s ease-out",
+                    opacity: dimVisible ? 1 : 0,
+                  }} />
+                </div>
+                {/* Star name */}
+                <div style={{
+                  position: "absolute",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  ...(above
+                    ? { bottom: "100%", marginBottom: "6px" }
+                    : { top: "100%", marginTop: "6px" }),
+                  fontSize: "11px",
+                  color: "rgba(200,185,240,0.7)",
+                  whiteSpace: "nowrap",
+                  letterSpacing: "0.04em",
+                  textAlign: "center",
+                  opacity: revealOpacity,
+                  transition: "opacity 1.5s ease-in",
+                }}>{star.name}</div>
+              </div>
+            );
+          })}
+
+          {/* Clouds */}
+          {clouds.map(cloud => (
+            <div key={`cloud-${cloud.id}`}
+              onClick={(e) => { e.stopPropagation(); clearCloud(cloud.id); }}
+              style={{
+                position: "absolute",
+                left: `${cloud.x}%`, top: `${cloud.y}%`,
+                width: `${cloud.w}px`, height: `${cloud.h}px`,
+                cursor: cloud.cleared ? "default" : "pointer",
+                zIndex: 15,
+                opacity: cloud.cleared ? 0 : cloud.opacity,
+                filter: cloud.cleared ? "blur(18px)" : "none",
+                transition: cloud.cleared
+                  ? "opacity 1s ease-out, filter 1s ease-out"
+                  : "none",
+                pointerEvents: cloud.cleared ? "none" : "auto",
+              }}
+            >
+              <svg viewBox="0 0 100 34" style={{ width: "100%", height: "100%" }}>
+                <path d={CLOUD_PATHS[cloud.shape]} fill={CLOUD_FILLS[cloud.shape]} />
+              </svg>
+            </div>
+          ))}
+        </div>
+
+        {/* Button area */}
+        <div style={{ minHeight: "70px", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "20px" }}>
+          <button
+            onClick={handleGoodnight}
+            style={{
+              background: "none",
+              border: "1px solid rgba(200,180,255,0.25)",
+              borderRadius: "12px",
+              padding: "12px 24px",
+              color: "#d4cbf5",
+              fontSize: "16px",
+              letterSpacing: "0.06em",
+              fontFamily: "Georgia, serif",
+              cursor: phase === PH.BUTTON ? "pointer" : "default",
+              opacity: buttonOpacity,
+              transition: "opacity 1.5s ease-in",
+              pointerEvents: phase === PH.BUTTON ? "auto" : "none",
+            }}
+          >
+            i'm ready for tomorrow. good night.
+          </button>
+        </div>
+      </div>
+
+      {/* Goodnight text — fades in over the open background */}
+      <div style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+        zIndex: 20,
+      }}>
+        <div style={{
+          fontSize: "26px",
+          color: "#d4cbf5",
+          letterSpacing: "0.1em",
+          opacity: goodnightOpacity,
+          transition: "opacity 7s ease-in",
+          textAlign: "center",
+        }}>
+          good night, erin.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── editable list ──────────────────────────────────────────────────────────
+function EditableList({ title, items, onChange, accent = "green" }) {
+  const g = accent === "green";
+  const accentColor = g ? "rgba(80,220,130,0.3)" : "rgba(180,130,255,0.3)";
+  const accentBg = g ? "rgba(80,220,130,0.07)" : "rgba(180,130,255,0.07)";
+
+  function updateItem(idx, field, val) {
+    const next = items.map((item, i) => i === idx ? { ...item, [field]: val } : item);
+    onChange(next);
+  }
+  function removeItem(idx) { onChange(items.filter((_, i) => i !== idx)); }
+  function addItem() { onChange([...items, { id: makeId(), icon: "⭐", label: "new item" }]); }
+
+  return (
+    <div style={{ marginBottom: "28px" }}>
+      <div style={{ fontSize: "12px", letterSpacing: "0.06em", color: "#9a8abf", marginBottom: "12px" }}>{title}</div>
+      {items.map((item, idx) => (
+        <div key={item.id} style={{
+          display: "flex", alignItems: "center", gap: "8px",
+          padding: "10px 12px", marginBottom: "8px", borderRadius: "12px",
+          background: accentBg, border: `1px solid ${accentColor}`,
+        }}>
+          <input value={item.icon} onChange={e => updateItem(idx, "icon", e.target.value)} maxLength={4}
+            style={{ width: "36px", textAlign: "center", fontSize: "18px", background: "rgba(0,0,0,0.2)", border: "1px solid rgba(180,150,255,0.15)", borderRadius: "8px", padding: "4px", color: "#fff", outline: "none", fontFamily: "sans-serif", flexShrink: 0 }} />
+          <input value={item.label} onChange={e => updateItem(idx, "label", e.target.value)}
+            style={{ flex: 1, fontSize: "14px", fontFamily: "'Georgia', serif", background: "transparent", border: "none", outline: "none", color: "#c5b8e8", minWidth: 0 }} />
+          <button onClick={() => removeItem(idx)} style={{ background: "none", border: "none", color: "#6a5a8a", fontSize: "16px", cursor: "pointer", padding: "2px 4px", lineHeight: 1, flexShrink: 0 }}>×</button>
+        </div>
+      ))}
+      <button onClick={addItem} style={{
+        width: "100%", padding: "10px", borderRadius: "10px",
+        border: `1px dashed ${accentColor}`, background: "transparent",
+        color: "#7a6a9a", fontSize: "13px", fontFamily: "'Georgia', serif",
+        cursor: "pointer", letterSpacing: "0.05em",
+      }}>+ add item</button>
+    </div>
+  );
+}
+
+// ── main ──────────────────────────────────────────────────────────────────
+function WindDown() {
+  const [step, setStep] = useState("home");
+  const [stepVisible, setStepVisible] = useState(true);
+  const [todayItems, setTodayItems] = useState(DEFAULT_TODAY);
+  const [tomorrowItems, setTomorrowItems] = useState(DEFAULT_TOMORROW);
+  const [todayChecked, setTodayChecked] = useState({});
+  const [mood, setMood] = useState(null);
+  const [tomorrowHighlights, setTomorrowHighlights] = useState({});
+  const [closingChecked, setClosingChecked] = useState({});
+  const [streak, setStreak] = useState(0);
+  const [completionLog, setCompletionLog] = useState([]);
+  const [todayDone, setTodayDone] = useState(false);
+  const [windowStart, setWindowStart] = useState(20);
+  const [windowEnd, setWindowEnd] = useState(21);
+  const [timeStatus, setTimeStatus] = useState(() => getTimeStatus(20, 21));
+  const [completionTime, setCompletionTime] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [animateIn, setAnimateIn] = useState(false);
+  const [signoff] = useState(() => pick(SIGNOFFS));
+  const [todayHeader]   = useState(() => pick(TODAY_HEADERS));
+  const [letgoHeader]   = useState(() => pick(LETGO_HEADERS));
+  const [letgoSubtext]  = useState(() => pick(LETGO_SUBTEXTS));
+  const [tomorrowHeader] = useState(() => pick(TOMORROW_HEADERS));
+  const [closingHeader] = useState(() => pick(CLOSING_HEADERS));
+  const [pivotLine]     = useState(() => pick(PIVOT_LINES));
+
+  // settings edit state
+  const [editToday, setEditToday] = useState(DEFAULT_TODAY);
+  const [editTomorrow, setEditTomorrow] = useState(DEFAULT_TOMORROW);
+  const [editWindowStart, setEditWindowStart] = useState(20);
+  const [editWindowEnd, setEditWindowEnd] = useState(21);
+  const [saveFlash, setSaveFlash] = useState(false);
+  const [clearConfirm, setClearConfirm] = useState(false);
+
+  function fadeToStep(nextStep) {
+    setStepVisible(false);
+    setTimeout(() => {
+      setStep(nextStep);
+      setTimeout(() => setStepVisible(true), 30);
+    }, 300);
+  }
+
+  useEffect(() => {
+    const t = setInterval(() => setTimeStatus(getTimeStatus(windowStart, windowEnd)), 30000);
+    return () => clearInterval(t);
+  }, [windowStart, windowEnd]);
+
+  // re-evaluate time status when window settings change
+  useEffect(() => {
+    setTimeStatus(getTimeStatus(windowStart, windowEnd));
+  }, [windowStart, windowEnd]);
+
+  useEffect(() => {
+    function load() {
+      try {
+        const raw = localStorage.getItem("winddown-data");
+        if (raw) {
+          const d = JSON.parse(raw);
+          setStreak(d.streak || 0);
+          setCompletionLog(d.log || []);
+          if (d.lastDate === getToday()) setTodayDone(true);
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem("winddown-items");
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.today)    { setTodayItems(d.today);    setEditToday(d.today); }
+          if (d.tomorrow) { setTomorrowItems(d.tomorrow); setEditTomorrow(d.tomorrow); }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem("winddown-window");
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.start !== undefined) { setWindowStart(d.start); setEditWindowStart(d.start); }
+          if (d.end !== undefined)   { setWindowEnd(d.end);   setEditWindowEnd(d.end); }
+        }
+      } catch (e) {}
+      setLoaded(true);
+      setTimeout(() => setAnimateIn(true), 50);
+    }
+    load();
+  }, []);
+
+  function openSettings() {
+    setEditToday(todayItems.map(i => ({ ...i })));
+    setEditTomorrow(tomorrowItems.map(i => ({ ...i })));
+    setEditWindowStart(windowStart);
+    setEditWindowEnd(windowEnd);
+    setClearConfirm(false);
+    fadeToStep("settings");
+  }
+
+  function saveSettings() {
+    const itemData = { today: editToday, tomorrow: editTomorrow };
+    try { localStorage.setItem("winddown-items", JSON.stringify(itemData)); } catch (e) {}
+    try { localStorage.setItem("winddown-window", JSON.stringify({ start: editWindowStart, end: editWindowEnd })); } catch (e) {}
+    setTodayItems(editToday);
+    setTomorrowItems(editTomorrow);
+    setWindowStart(editWindowStart);
+    setWindowEnd(editWindowEnd);
+    setSaveFlash(true);
+    setTimeout(() => { setSaveFlash(false); fadeToStep("home"); }, 800);
+  }
+
+  function clearAllData() {
+    try { localStorage.removeItem("winddown-data"); } catch (e) {}
+    try { localStorage.removeItem("winddown-items"); } catch (e) {}
+    try { localStorage.removeItem("winddown-window"); } catch (e) {}
+    setStreak(0);
+    setCompletionLog([]);
+    setTodayDone(false);
+    setTodayItems(DEFAULT_TODAY);
+    setTomorrowItems(DEFAULT_TOMORROW);
+    setEditToday(DEFAULT_TODAY);
+    setEditTomorrow(DEFAULT_TOMORROW);
+    setWindowStart(20);
+    setWindowEnd(21);
+    setEditWindowStart(20);
+    setEditWindowEnd(21);
+    setClearConfirm(false);
+    fadeToStep("home");
+  }
+
+  function handleComplete() {
+    const { inWindow, timeStr } = timeStatus;
+    setCompletionTime(timeStr);
+    const today = getToday();
+    const newLog = [...completionLog, { date: today, inWindow, time: timeStr, mood }].slice(-60);
+    const yStr = getYesterday();
+    const hadYesterday = completionLog.some(e => e.date === yStr);
+    const hadToday = completionLog.some(e => e.date === today);
+    const newStreak = hadToday ? streak : (hadYesterday || streak === 0 ? streak + 1 : 1);
+    setStreak(newStreak); setCompletionLog(newLog); setTodayDone(true);
+    try { localStorage.setItem("winddown-data", JSON.stringify({ streak: newStreak, log: newLog, lastDate: today })); } catch (e) {}
+    fadeToStep("complete");
+  }
+
+  const { inWindow, early } = timeStatus;
+  const { timeStr } = timeStatus;
+  const allClosingChecked = CLOSING_ITEMS.every(i => closingChecked[i.id]);
+  const recentLog = completionLog.slice(-7).reverse();
+
+  const stepOrder = ["home", "today-check", "letgo", "pivot", "tomorrow", "closing"];
+  function goBack() {
+    const idx = stepOrder.indexOf(step);
+    if (idx > 0) fadeToStep(stepOrder[idx - 1]);
+  }
+
+  const appStyle = {
+    minHeight: "100vh",
+    background: "radial-gradient(ellipse at 30% 20%, #1a1035 0%, #0d0a1f 40%, #060412 100%)",
+    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+    padding: "24px 16px", fontFamily: "'Georgia', 'Times New Roman', serif",
+    color: "#e8e0f5", position: "relative", overflow: "hidden",
+  };
+
+  if (!loaded) return <div style={appStyle}><span style={{ color: "#6a5a8a" }}>loading...</span></div>;
+
+  // hour options for bedtime window selector (6pm–2am)
+  const HOUR_OPTIONS = [18,19,20,21,22,23,0,1,2];
+
+  return (
+    <div style={appStyle}>
+      <svg style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none", zIndex: 0 }}
+        viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+        {[...Array(45)].map((_, i) => (
+          <circle key={i} cx={(i * 137.5) % 400} cy={(i * 97.3) % 800}
+            r={0.5 + (i % 3) * 0.5} fill="white" opacity={0.15 + (i % 5) * 0.07} />
+        ))}
+      </svg>
+
+      <div style={{
+        width: "100%", maxWidth: "390px", position: "relative", zIndex: 1,
+        opacity: animateIn ? 1 : 0, transform: animateIn ? "translateY(0)" : "translateY(18px)",
+        transition: "opacity 0.6s ease, transform 0.6s ease",
+      }}>
+       <div style={{
+         opacity: stepVisible ? 1 : 0,
+         transform: stepVisible ? "translateY(0)" : "translateY(10px)",
+         transition: "opacity 0.3s ease, transform 0.3s ease",
+       }}>
+
+        {/* ── HOME ── */}
+        {step === "home" && (
+          <>
+            <div style={{ textAlign: "center", marginBottom: "32px" }}>
+              <span style={{ fontSize: "48px", display: "block", marginBottom: "12px", filter: "drop-shadow(0 0 20px rgba(180,150,255,0.6))" }}>🌙</span>
+              <h1 style={{ fontSize: "22px", fontWeight: "normal", letterSpacing: "0.08em", color: "#c9bef5", margin: "0 0 10px" }}>wind down</h1>
+              <div style={{
+                display: "inline-flex", alignItems: "center", gap: "6px",
+                padding: "4px 14px", borderRadius: "20px", fontSize: "13px",
+                fontFamily: "'Courier New', monospace",
+                background: inWindow ? "rgba(80,220,130,0.12)" : "rgba(180,150,255,0.08)",
+                border: `1px solid ${inWindow ? "rgba(80,220,130,0.35)" : "rgba(180,150,255,0.2)"}`,
+                color: inWindow ? "#7eeaaa" : "#b8a8e8",
+              }}>
+                <span>{inWindow ? "✓" : "○"}</span>
+                <span>{timeStr}</span>
+                <span style={{ opacity: 0.7 }}>· {inWindow ? "on time" : early ? "early" : "late"}</span>
+              </div>
+            </div>
+
+            <div style={{ textAlign: "center", marginBottom: "28px" }}>
+              <span style={{
+                fontSize: "54px", fontWeight: "bold", lineHeight: 1, display: "block",
+                background: "linear-gradient(135deg, #c9bef5, #9b7fe8)",
+                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+              }}>{streak}</span>
+              <span style={{ fontSize: "13px", letterSpacing: "0.08em", color: "#9a8abf", display: "block", marginTop: "4px" }}>night streak</span>
+              {recentLog.length > 0 && (
                 <>
-                  <div style={{ textAlign: "center", marginBottom: "32px" }}>
-                    <span style={{ fontSize: "48px", display: "block", marginBottom: "12px", filter: "drop-shadow(0 0 20px rgba(180,150,255,0.6))" }}>🌙</span>
-                    <h1 style={{ fontSize: "22px", fontWeight: "normal", letterSpacing: "0.08em", color: "#c9bef5", margin: "0 0 10px" }}>wind down</h1>
-                    <div style={{
-                      display: "inline-flex", alignItems: "center", gap: "6px",
-                      padding: "6px 16px", borderRadius: "20px", fontSize: "13px",
-                      fontFamily: "'Courier New', monospace",
-                      background: inWindow ? "rgba(80,220,130,0.12)" : "rgba(180,150,255,0.08)",
-                      border: `1px solid ${inWindow ? "rgba(80,220,130,0.35)" : "rgba(180,150,255,0.2)"}`,
-                      color: inWindow ? "#7eeaaa" : "#b8a8e8",
-                    }}>
-                      <span>{inWindow ? "✓" : "○"}</span>
-                      <span>{timeStr}</span>
-                      <span style={{ color: "#7a6a9a" }}>· {inWindow ? "on time" : early ? "early" : "late"}</span>
-                    </div>
+                  <div style={{ display: "flex", justifyContent: "center", gap: "6px", marginTop: "10px" }}>
+                    {recentLog.map((e, i) => (
+                      <div key={i} style={{ width: "8px", height: "8px", borderRadius: "50%", background: e.inWindow ? "#7eeaaa" : "#9b7fe8", opacity: 0.75 }} />
+                    ))}
                   </div>
-
-                  <div style={{ textAlign: "center", marginBottom: "28px" }}>
-                    <span style={{
-                      fontSize: "54px", fontWeight: "bold", lineHeight: 1, display: "block",
-                      background: "linear-gradient(135deg, #c9bef5, #9b7fe8)",
-                      WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                    }}>{streak}</span>
-                    <span style={{ fontSize: "13px", letterSpacing: "0.15em", textTransform: "uppercase", color: "#7a6a9a", display: "block", marginTop: "4px" }}>night streak</span>
-                    {bestStreak > 0 && (
-                      <span style={{ fontSize: "13px", color: "#5a4a7a", display: "block", marginTop: "5px", letterSpacing: "0.08em" }}>
-                        {streak > 0 && streak === bestStreak ? "✨ personal best" : `best: ${bestStreak} 🌙`}
-                      </span>
-                    )}
-                    {recentLog.length > 0 && (
-                      <>
-                        <div style={{ display: "flex", justifyContent: "center", gap: "6px", marginTop: "10px" }}>
-                          {recentLog.map((e, i) => (
-                            <div key={i} style={{ width: "8px", height: "8px", borderRadius: "50%", background: e.inWindow ? "#7eeaaa" : "#9b7fe8", opacity: 0.75 }} />
-                          ))}
-                        </div>
-                        <div style={{ fontSize: "13px", color: "#6a5a8a", marginTop: "5px", letterSpacing: "0.08em" }}>
-                          last {recentLog.length} night{recentLog.length !== 1 ? "s" : ""}
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  {todayDone ? (
-                    <div style={{ textAlign: "center", color: "#7eeaaa", fontSize: "15px", padding: "16px", background: "rgba(80,220,130,0.07)", borderRadius: "12px", border: "1px solid rgba(80,220,130,0.18)" }}>
-                      ✓ tonight's loop is already closed<br />
-                      <span style={{ opacity: 0.55, fontSize: "13px" }}>sleep well.</span>
-                    </div>
-                  ) : (
-                    <button onClick={() => fadeToStep("today-check")} style={{
-                      width: "100%", padding: "16px", borderRadius: "14px",
-                      background: "linear-gradient(135deg, #4a3580 0%, #6b4fa0 100%)",
-                      color: "#e8e0f5", fontSize: "16px", letterSpacing: "0.05em",
-                      boxShadow: "0 4px 24px rgba(107,79,160,0.4)",
-                    }}>begin tonight's ritual →</button>
-                  )}
-
-                  <div style={{ textAlign: "center", marginTop: "14px" }}>
-                    <button onClick={openEdit} style={{
-                      color: "#5a4a7a", fontSize: "14px", padding: "10px 16px", letterSpacing: "0.06em",
-                    }}>✏️ edit my lists</button>
-                  </div>
-                  <div style={{ textAlign: "center", marginTop: "2px", fontSize: "13px", color: "#5a4a7a", letterSpacing: "0.08em" }}>
-                    green window: 8:00 – 9:00 PM
+                  <div style={{ fontSize: "12px", color: "#6a5a8a", marginTop: "5px", letterSpacing: "0.08em" }}>
+                    last {recentLog.length} night{recentLog.length !== 1 ? "s" : ""}
                   </div>
                 </>
               )}
+            </div>
 
-              {/* ── edit ── */}
-              {step === "edit" && (
-                <StepCard>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px" }}>
-                    <button onClick={() => fadeToStep("home")} style={{ color: "#6a5a8a", fontSize: "14px", padding: "4px 0" }}>← back</button>
-                    <span style={{ fontSize: "13px", letterSpacing: "0.14em", textTransform: "uppercase", color: "#7a6a9a" }}>edit lists</span>
-                    <div style={{ width: "48px" }} />
-                  </div>
-                  <EditableList title="today's checklist" items={editToday} onChange={setEditToday} accent="green" />
-                  <EditableList title="tomorrow's highlights" items={editTomorrow} onChange={setEditTomorrow} accent="purple" />
-                  <button onClick={saveItems} style={{
-                    width: "100%", padding: "15px", borderRadius: "14px",
-                    background: saveFlash ? "linear-gradient(135deg, #2d7a52, #4aad7a)" : "linear-gradient(135deg, #4a3580, #6b4fa0)",
-                    color: "#e8e0f5", fontSize: "15px", letterSpacing: "0.05em",
-                    boxShadow: "0 4px 20px rgba(107,79,160,0.35)",
-                    transition: "background 0.35s ease",
-                  }}>{saveFlash ? "✓ saved!" : "save changes"}</button>
-                </StepCard>
-              )}
+            {todayDone ? (
+              <div style={{ textAlign: "center", color: "#7eeaaa", fontSize: "15px", padding: "16px", background: "rgba(80,220,130,0.07)", borderRadius: "12px", border: "1px solid rgba(80,220,130,0.18)" }}>
+                ✓ tonight's loop is already closed<br />
+                <span style={{ opacity: 0.6, fontSize: "13px" }}>sleep well.</span>
+              </div>
+            ) : (
+              <button onClick={() => fadeToStep("today-check")} style={{
+                width: "100%", padding: "16px", borderRadius: "14px", border: "none",
+                background: "linear-gradient(135deg, #4a3580 0%, #6b4fa0 100%)",
+                color: "#e8e0f5", fontSize: "16px", fontFamily: "'Georgia', serif",
+                letterSpacing: "0.05em", cursor: "pointer",
+                boxShadow: "0 4px 24px rgba(107,79,160,0.4)",
+              }}>
+                begin tonight's wind-down →
+              </button>
+            )}
 
-              {/* ── today check ── */}
-              {step === "today-check" && (
-                <StepCard>
-                  <BackBtn onClick={goBack} />
-                  <ProgressDots current="today-check" />
-                  <SectionTitle>how did today go?</SectionTitle>
-                  {todayItems.map(item => (
-                    <TapItem key={item.id} icon={item.icon} label={item.label}
-                      checked={!!todayChecked[item.id]}
-                      onToggle={() => setTodayChecked(p => ({ ...p, [item.id]: !p[item.id] }))}
-                      accent="green" />
-                  ))}
-                  <div style={{ marginTop: "22px" }}>
-                    <div style={{ textAlign: "center", fontSize: "13px", letterSpacing: "0.12em", textTransform: "uppercase", color: "#7a6a9a", marginBottom: "12px" }}>mood</div>
-                    <div style={{ display: "flex", justifyContent: "center", gap: "8px" }}>
-                      {MOOD_OPTIONS.map((m, i) => (
-                        <button key={i} onClick={() => setMood(i)} style={{
-                          background: mood === i ? "rgba(180,150,255,0.15)" : "rgba(255,255,255,0.03)",
-                          border: `1px solid ${mood === i ? "rgba(180,150,255,0.5)" : "rgba(180,150,255,0.1)"}`,
-                          borderRadius: "12px", padding: "10px 6px",
-                          display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
-                          transition: "all 0.25s ease", transform: mood === i ? "scale(1.08)" : "scale(1)",
-                          flex: 1,
-                        }}>
-                          <span style={{ fontSize: "22px" }}>{m.icon}</span>
-                          <span style={{ fontSize: "13px", color: mood === i ? "#c9bef5" : "#6a5a8a", letterSpacing: "0.05em" }}>{m.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <NextBtn onClick={() => fadeToStep("letgo")} />
-                </StepCard>
-              )}
+            <div style={{ textAlign: "center", marginTop: "14px" }}>
+              <button onClick={openSettings} style={{
+                background: "none", border: "none", color: "#6a5a8a", fontSize: "13px",
+                cursor: "pointer", fontFamily: "'Georgia', serif", padding: "6px 10px",
+                letterSpacing: "0.06em",
+              }}>
+                ⚙️ settings
+              </button>
+            </div>
+            <div style={{ textAlign: "center", marginTop: "2px", fontSize: "12px", color: "#5a4a7a", letterSpacing: "0.08em" }}>
+              bedtime window: {formatHour(windowStart)} – {formatHour(windowEnd)}
+            </div>
+          </>
+        )}
 
-              {/* ── let it go ── */}
-              {step === "letgo" && (
-                <LetItGo onContinue={() => fadeToStep("tomorrow")} onBack={goBack} />
-              )}
+        {/* ── SETTINGS ── */}
+        {step === "settings" && (
+          <StepCard>
+            <BackBtn onClick={() => fadeToStep("home")} />
+            <SectionTitle>settings</SectionTitle>
 
-              {/* ── tomorrow ── */}
-              {step === "tomorrow" && (
-                <StepCard>
-                  <BackBtn onClick={goBack} />
-                  <ProgressDots current="tomorrow" />
-                  <SectionTitle>tomorrow has good things in it.</SectionTitle>
-                  <div style={{ textAlign: "center", fontSize: "14px", color: "#6a5a8a", marginTop: "-10px", marginBottom: "16px" }}>tap anything you're looking forward to</div>
-                  {tomorrowItems.map(item => (
-                    <TapItem key={item.id} icon={item.icon} label={item.label}
-                      checked={!!tomorrowHighlights[item.id]}
-                      onToggle={() => setTomorrowHighlights(p => ({ ...p, [item.id]: !p[item.id] }))}
-                      accent="purple" />
-                  ))}
-                  <NextBtn onClick={() => fadeToStep("emoji")} />
-                </StepCard>
-              )}
+            <EditableList title="tonight's checklist" items={editToday} onChange={setEditToday} accent="green" />
+            <EditableList title="tomorrow's highlights" items={editTomorrow} onChange={setEditTomorrow} accent="purple" />
 
-              {/* ── emoji ── */}
-              {step === "emoji" && (
-                <EmojiPickerStep onContinue={() => fadeToStep("closing")} onBack={goBack} />
-              )}
-
-              {/* ── closing ── */}
-              {step === "closing" && (
-                <StepCard>
-                  <ProgressDots current="closing" />
-                  <SectionTitle>close the loop</SectionTitle>
-                  {CLOSING_ITEMS.map(item => (
-                    <TapItem key={item.id} icon={item.icon} label={item.label}
-                      checked={!!closingChecked[item.id]}
-                      onToggle={() => setClosingChecked(p => ({ ...p, [item.id]: !p[item.id] }))}
-                      accent="green" />
-                  ))}
-                  <NextBtn
-                    onClick={handleComplete}
-                    label={allClosingChecked ? "close the loop ✓" : `${CLOSING_ITEMS.filter(i => closingChecked[i.id]).length} / ${CLOSING_ITEMS.length} complete`}
-                    disabled={!allClosingChecked} />
-                </StepCard>
-              )}
-
-              {/* ── complete ── */}
-              {step === "complete" && (
-                <div style={{ textAlign: "center", animation: "fadeInSoft 0.6s ease" }}>
-                  <span style={{ fontSize: "72px", display: "block", marginBottom: "8px", animation: "pulseGlow 2.5s ease-in-out infinite" }}>
-                    {inWindow ? "✅" : "☑️"}
-                  </span>
-                  <h2 style={{ fontSize: "24px", color: "#c9bef5", fontWeight: "normal", marginBottom: "8px" }}>loop closed.</h2>
-                  <p style={{ fontSize: "16px", color: inWindow ? "#7eeaaa" : "#b8a8e8", fontStyle: "italic", marginBottom: "24px", lineHeight: 1.6 }}>
-                    {signoff}
-                  </p>
-                  <div style={{ padding: "16px 20px", background: "rgba(255,255,255,0.04)", borderRadius: "14px", border: "1px solid rgba(180,150,255,0.1)", marginBottom: "20px" }}>
-                    {[
-                      ["completed at", completionTime],
-                      ["timing", inWindow ? "✓ in window" : early ? "early bird" : "late — still counts"],
-                      ["streak", `${streak} night${streak !== 1 ? "s" : ""} 🌙`],
-                      ...(mood !== null ? [["mood", MOOD_OPTIONS[mood].icon + " " + MOOD_OPTIONS[mood].label]] : []),
-                    ].map(([label, val], i, arr) => (
-                      <div key={label} style={{
-                        display: "flex", justifyContent: "space-between", alignItems: "center",
-                        fontSize: "14px", color: "#9a8abf",
-                        paddingBottom: i < arr.length - 1 ? "10px" : 0,
-                        marginBottom: i < arr.length - 1 ? "10px" : 0,
-                        borderBottom: i < arr.length - 1 ? "1px solid rgba(180,150,255,0.07)" : "none",
-                      }}>
-                        <span>{label}</span>
-                        <span style={{ color: "#c9bef5", fontWeight: "bold" }}>{val}</span>
-                      </div>
+            {/* Bedtime window */}
+            <div style={{ marginBottom: "28px" }}>
+              <div style={{ fontSize: "12px", letterSpacing: "0.06em", color: "#9a8abf", marginBottom: "14px" }}>bedtime window</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: "11px", color: "#6a5a8a", marginBottom: "6px", letterSpacing: "0.06em" }}>start</div>
+                  <select
+                    value={editWindowStart}
+                    onChange={e => setEditWindowStart(Number(e.target.value))}
+                    style={{
+                      width: "100%", padding: "10px 12px", borderRadius: "10px",
+                      background: "rgba(180,150,255,0.07)", border: "1px solid rgba(180,150,255,0.2)",
+                      color: "#c9bef5", fontSize: "14px", fontFamily: "'Georgia', serif",
+                      cursor: "pointer", outline: "none",
+                    }}
+                  >
+                    {HOUR_OPTIONS.map(h => (
+                      <option key={h} value={h} style={{ background: "#0d0a1f" }}>{formatHour(h)}</option>
                     ))}
+                  </select>
+                </div>
+                <div style={{ color: "#5a4a7a", fontSize: "16px", marginTop: "18px" }}>→</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: "11px", color: "#6a5a8a", marginBottom: "6px", letterSpacing: "0.06em" }}>end</div>
+                  <select
+                    value={editWindowEnd}
+                    onChange={e => setEditWindowEnd(Number(e.target.value))}
+                    style={{
+                      width: "100%", padding: "10px 12px", borderRadius: "10px",
+                      background: "rgba(180,150,255,0.07)", border: "1px solid rgba(180,150,255,0.2)",
+                      color: "#c9bef5", fontSize: "14px", fontFamily: "'Georgia', serif",
+                      cursor: "pointer", outline: "none",
+                    }}
+                  >
+                    {HOUR_OPTIONS.map(h => (
+                      <option key={h} value={h} style={{ background: "#0d0a1f" }}>{formatHour(h)}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={saveSettings} style={{
+              width: "100%", padding: "15px", borderRadius: "14px", border: "none",
+              background: saveFlash ? "linear-gradient(135deg, #2d7a52, #4aad7a)" : "linear-gradient(135deg, #4a3580, #6b4fa0)",
+              color: "#e8e0f5", fontSize: "15px", fontFamily: "'Georgia', serif",
+              letterSpacing: "0.05em", cursor: "pointer",
+              boxShadow: "0 4px 20px rgba(107,79,160,0.35)",
+              transition: "background 0.3s ease",
+              marginBottom: "16px",
+            }}>{saveFlash ? "✓ saved!" : "save changes"}</button>
+
+            {/* Clear data */}
+            <div style={{ borderTop: "1px solid rgba(180,150,255,0.08)", paddingTop: "20px" }}>
+              {!clearConfirm ? (
+                <button onClick={() => setClearConfirm(true)} style={{
+                  width: "100%", padding: "12px", borderRadius: "12px",
+                  background: "transparent", border: "1px solid rgba(255,100,100,0.2)",
+                  color: "#b87a7a", fontSize: "13px", fontFamily: "'Georgia', serif",
+                  letterSpacing: "0.05em", cursor: "pointer",
+                }}>clear all data</button>
+              ) : (
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: "13px", color: "#9a7a7a", marginBottom: "14px", letterSpacing: "0.04em" }}>
+                    this will reset your streak, history, and lists. are you sure?
                   </div>
-                  <NextBtn onClick={() => fadeToStep("stars")} label="dim the lights →" />
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <button onClick={() => setClearConfirm(false)} style={{
+                      flex: 1, padding: "11px", borderRadius: "10px",
+                      background: "rgba(255,255,255,0.04)", border: "1px solid rgba(180,150,255,0.15)",
+                      color: "#9a8abf", fontSize: "13px", fontFamily: "'Georgia', serif", cursor: "pointer",
+                    }}>cancel</button>
+                    <button onClick={clearAllData} style={{
+                      flex: 1, padding: "11px", borderRadius: "10px",
+                      background: "rgba(180,60,60,0.15)", border: "1px solid rgba(220,80,80,0.3)",
+                      color: "#e08080", fontSize: "13px", fontFamily: "'Georgia', serif", cursor: "pointer",
+                    }}>yes, clear it</button>
+                  </div>
                 </div>
               )}
-
-              {/* ── clouds + stars ── */}
-              {step === "stars" && <CloudsAndStars />}
-
             </div>
-          </div>
-        </div>
-      );
-    }
+          </StepCard>
+        )}
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<WindDown />);
-  </script>
+        {/* ── TODAY CHECKLIST ── */}
+        {step === "today-check" && (
+          <StepCard>
+            <BackBtn onClick={goBack} />
+            <ProgressDots current="today-check" />
+            <SectionTitle>{todayHeader}</SectionTitle>
+            {todayItems.map(item => (
+              <TapItem key={item.id} icon={item.icon} label={item.label}
+                checked={!!todayChecked[item.id]}
+                onToggle={() => setTodayChecked(p => ({ ...p, [item.id]: !p[item.id] }))}
+                accent="green" />
+            ))}
+            <div style={{ marginTop: "22px" }}>
+              <div style={{ textAlign: "center", fontSize: "13px", letterSpacing: "0.06em", color: "#9a8abf", marginBottom: "12px" }}>mood</div>
+              <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
+                {MOOD_OPTIONS.map((m, i) => (
+                  <button key={i} onClick={() => setMood(i)} style={{
+                    background: mood === i ? "rgba(180,150,255,0.15)" : "rgba(255,255,255,0.03)",
+                    border: `1px solid ${mood === i ? "rgba(180,150,255,0.5)" : "rgba(180,150,255,0.15)"}`,
+                    borderRadius: "12px", padding: "10px 6px", cursor: "pointer",
+                    display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
+                    transition: "all 0.2s", transform: mood === i ? "scale(1.08)" : "scale(1)",
+                  }}>
+                    <span style={{ fontSize: "22px" }}>{m.icon}</span>
+                    <span style={{ fontSize: "11px", color: mood === i ? "#c9bef5" : "#7a6a9a", letterSpacing: "0.05em" }}>{m.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <NextBtn onClick={() => fadeToStep("letgo")} />
+          </StepCard>
+        )}
+
+        {/* ── LET IT GO ── */}
+        {step === "letgo" && (
+          <LetItGo onContinue={() => fadeToStep("pivot")} onBack={goBack} header={letgoHeader} subtext={letgoSubtext} />
+        )}
+
+        {/* ── PIVOT ── */}
+        {step === "pivot" && (
+          <PivotScreen line={pivotLine} onDone={() => fadeToStep("tomorrow")} />
+        )}
+
+        {/* ── TOMORROW ── */}
+        {step === "tomorrow" && (
+          <StepCard>
+            <BackBtn onClick={goBack} />
+            <ProgressDots current="tomorrow" />
+            <SectionTitle>{tomorrowHeader}</SectionTitle>
+            <div style={{ textAlign: "center", fontSize: "14px", color: "#8a7aaa", marginTop: "-10px", marginBottom: "16px" }}>tap anything you're looking forward to</div>
+            {tomorrowItems.map(item => (
+              <TapItem key={item.id} icon={item.icon} label={item.label}
+                checked={!!tomorrowHighlights[item.id]}
+                onToggle={() => setTomorrowHighlights(p => ({ ...p, [item.id]: !p[item.id] }))}
+                accent="purple" />
+            ))}
+            <NextBtn onClick={() => fadeToStep("closing")} />
+          </StepCard>
+        )}
+
+        {/* ── CLOSING ── */}
+        {step === "closing" && (
+          <StepCard>
+            <ProgressDots current="closing" />
+            <SectionTitle>{closingHeader}</SectionTitle>
+            {CLOSING_ITEMS.map(item => (
+              <TapItem key={item.id} icon={item.icon} label={item.label}
+                checked={!!closingChecked[item.id]}
+                onToggle={() => setClosingChecked(p => ({ ...p, [item.id]: !p[item.id] }))}
+                accent="green" />
+            ))}
+            <NextBtn
+              onClick={handleComplete}
+              label={allClosingChecked ? "close the loop ✓" : `${CLOSING_ITEMS.filter(i => closingChecked[i.id]).length} / ${CLOSING_ITEMS.length} complete`}
+              disabled={!allClosingChecked} />
+          </StepCard>
+        )}
+
+        {/* ── COMPLETE ── */}
+        {step === "complete" && (
+          <div style={{ textAlign: "center" }}>
+            <span style={{ fontSize: "72px", display: "block", marginBottom: "8px", animation: "pulseGlow 2.5s ease-in-out infinite" }}>
+              {inWindow ? "✅" : "☑️"}
+            </span>
+            <h2 style={{ fontSize: "24px", color: "#c9bef5", fontWeight: "normal", marginBottom: "8px" }}>loop closed.</h2>
+            <p style={{ fontSize: "16px", color: inWindow ? "#7eeaaa" : "#b8a8e8", fontStyle: "italic", marginBottom: "24px", lineHeight: 1.6 }}>
+              {signoff}
+            </p>
+            <div style={{ padding: "16px 20px", background: "rgba(255,255,255,0.04)", borderRadius: "14px", border: "1px solid rgba(180,150,255,0.1)", marginBottom: "16px" }}>
+              {[
+                ["completed at", completionTime],
+                ["timing", inWindow ? "✓ in window" : early ? "early bird" : "late — still counts"],
+                ["streak", `${streak} night${streak !== 1 ? "s" : ""} 🌙`],
+                ...(mood !== null ? [["mood", MOOD_OPTIONS[mood].icon + " " + MOOD_OPTIONS[mood].label]] : []),
+              ].map(([label, val], i, arr) => (
+                <div key={label} style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  fontSize: "14px", color: "#a090c0",
+                  paddingBottom: i < arr.length - 1 ? "10px" : 0,
+                  marginBottom: i < arr.length - 1 ? "10px" : 0,
+                  borderBottom: i < arr.length - 1 ? "1px solid rgba(180,150,255,0.07)" : "none",
+                }}>
+                  <span>{label}</span>
+                  <span style={{ color: "#c9bef5", fontWeight: "bold" }}>{val}</span>
+                </div>
+              ))}
+            </div>
+            <NextBtn onClick={() => fadeToStep("stars")} label="dim the lights →" />
+          </div>
+        )}
+
+        {/* ── DIM THE STARS ── */}
+        {step === "stars" && (
+          <DimTheStars />
+        )}
+       </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<WindDown />, document.getElementById("root"));
+</script>
 </body>
 </html>
